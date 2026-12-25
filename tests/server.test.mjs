@@ -70,6 +70,7 @@ after(async () => {
 test('pages are server-rendered, compressed and revalidated with an ETag', async () => {
   const page = await send('/', { headers: { ...live, 'accept-encoding': 'gzip, br' } });
   assert.equal(page.status, 200);
+  assert.equal(page.headers['x-powered-by'], undefined);
   assert.equal(page.headers['content-encoding'], 'br');
   assert.match(page.headers.vary, /Accept-Encoding/);
   assert.equal(page.headers['x-robots-tag'], undefined);

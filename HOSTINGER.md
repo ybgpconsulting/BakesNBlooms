@@ -1,6 +1,6 @@
 # Launching on Hostinger
 
-The website runs on Hostinger as one Node.js app: `dist-server/server.mjs` serves the pages, the admin panel and the API. Products, orders and settings are in one SQLite file, and photos are ordinary files next to it. Nothing from Cloudflare is needed.
+The website runs on Hostinger as one Express Node.js app: `dist-server/server.mjs` serves the pages, the admin panel and the API. Products, orders and settings are in one SQLite file, and photos are ordinary files next to it. Nothing from Cloudflare is needed.
 
 You need a Hostinger plan with **Node.js web apps** (Business web hosting or any Cloud plan).
 
@@ -34,7 +34,7 @@ This only reads from Cloudflare. It creates the folder `hostinger-data/` with `b
 
 | Setting | Value |
 |---|---|
-| Framework | Other |
+| Framework | Express |
 | Node version | 24 |
 | Install command | `npm install` |
 | Build command | `npm run build` |

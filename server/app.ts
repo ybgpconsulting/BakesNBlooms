@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from 'node:http';
 import path from 'node:path';
+import express from 'express';
 import worker from '../worker/index';
 import { type Env, PRODUCTION_HOSTNAME } from '../worker/config';
 import { withSecurityHeaders } from '../worker/http';
@@ -199,7 +200,9 @@ export function createApp(config: ServerConfig, processEnv: NodeJS.ProcessEnv): 
     return value ? { 'x-robots-tag': value } : {};
   }
 
-  const server = createServer((req, res) => {
+  const application = express();
+  application.disable('x-powered-by');
+  application.use((req, res) => {
     handle(req, res).catch((err: unknown) => {
       console.error(`Request failed: ${req.method} ${req.url?.split('?')[0]}`, err);
       if (res.headersSent) res.destroy();
@@ -209,6 +212,7 @@ export function createApp(config: ServerConfig, processEnv: NodeJS.ProcessEnv): 
       }
     });
   });
+  const server = createServer(application);
   // Longer than the usual 60 s proxy keep-alive, so the proxy never reuses a connection we just closed.
   server.keepAliveTimeout = 65_000;
   server.headersTimeout = 70_000;
