@@ -37,6 +37,7 @@ const OrderDropdown: React.FC<{ options: OrderOption[]; mobile?: boolean }> = ({
   return (
     <details className={`group relative ${mobile ? 'w-full' : 'block'}`}>
       <summary
+        aria-label={`Order options: ${primaryPartner?.name || 'partners'}`}
         className={`flex cursor-pointer list-none items-center justify-center gap-2 rounded-lg text-xs font-semibold tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B83A52] focus-visible:ring-offset-2 ${
           mobile
             ? 'w-full border border-[#E7DACB] bg-[#FDF9F4] px-4 py-3 text-[#1F1310]'
@@ -46,7 +47,7 @@ const OrderDropdown: React.FC<{ options: OrderOption[]; mobile?: boolean }> = ({
         {primaryPartner?.logo && (
           <img src={primaryPartner.logo} alt={`${primaryPartner.name} logo`} className="h-4 w-4 shrink-0 sm:hidden" />
         )}
-        <span className="sm:hidden">{primaryPartner?.name || 'Order'}</span>
+        <span className="max-[360px]:hidden sm:hidden">{primaryPartner?.name || 'Order'}</span>
         <span className="hidden sm:inline">Order Now</span>
         <ChevronDown className="hidden h-3.5 w-3.5 transition-transform group-open:rotate-180 sm:block" />
       </summary>
@@ -218,7 +219,7 @@ export const Header: React.FC = () => {
       )}
 
       {/* Tier 2: Full-Width Editorial Masthead */}
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[4.5rem] sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:h-[4.5rem] sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand Identity */}
         <div className="flex items-center gap-4">
           <Link to="/" aria-label="Bakes N Blooms home" className="group flex shrink-0 items-center gap-3">
