@@ -50,11 +50,13 @@ When the app starts with MySQL configured, it imports the existing SQLite tables
 | `ADMIN_EMAIL` | the email you will sign in with |
 | `ADMIN_PASSWORD_HASH` | from step 1 |
 | `SESSION_SECRET` | from step 1 |
-| `VITE_GTM_CONTAINER_ID` | `GTM-KBSQNSSX`, the shop's Google Tag Manager container, which includes Google Analytics |
+| `VITE_GTM_CONTAINER_ID` | Optional override; defaults to `GTM-KBSQNSSX`, the shop's Google Tag Manager container, which includes Google Analytics |
 | `INDEXNOW_KEY` | your IndexNow key |
 | `VITE_CLARITY_PROJECT_ID` | optional, project ID from Microsoft Clarity |
 
 Create a MySQL database and user in hPanel, then add all five database settings as app environment variables: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Use the database connection details shown by Hostinger; `localhost` is accepted and is connected over IPv4. Keep these credentials out of Git. If all database settings are absent, the app uses SQLite instead; partial MySQL settings stop startup with a clear error.
+
+The Google Tag Manager container defaults to `GTM-KBSQNSSX`; it loads only after a visitor accepts analytics in the cookie banner and is not loaded on admin pages. Set `VITE_GTM_CONTAINER_ID` only to override or disable it; changing that build-time setting requires a redeploy.
 
 Do **not** set `NODE_ENV=production`: the install would skip the tools the build needs. Do not set `PORT`; Hostinger does.
 

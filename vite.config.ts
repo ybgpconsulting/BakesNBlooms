@@ -36,11 +36,11 @@ function routeChunks(): Plugin {
 }
 
 /**
- * Writes the analytics IDs into index.html. All are optional: without them the tags stay off and the
- * site does not ask for analytics consent.
+ * Writes the analytics IDs into index.html. The production GTM container is the default; setting it
+ * to an empty value disables it.
  */
 function analyticsIds(env: Record<string, string>): Plugin {
-  const containerId = (env.VITE_GTM_CONTAINER_ID || '').trim();
+  const containerId = (env.VITE_GTM_CONTAINER_ID ?? 'GTM-KBSQNSSX').trim();
   const measurementId = (env.VITE_GA_MEASUREMENT_ID || '').trim();
   const clarityId = (env.VITE_CLARITY_PROJECT_ID || '').trim();
   if (containerId && !/^GTM-[A-Z0-9]{4,12}$/.test(containerId)) throw new Error('VITE_GTM_CONTAINER_ID should look like GTM-XXXXXXX.');
