@@ -60,7 +60,11 @@
     "tsx": "^4.21.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
-    "wrangler": "^4.161.0"
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "undici": "8.14.1",
+    "ws": "8.23.4"
   },
   "engines": {
     "node": ">=24"
