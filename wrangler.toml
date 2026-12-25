@@ -1,0 +1,53 @@
+name = "bakesnblooms"
+main = "worker/index.ts"
+compatibility_date = "2026-09-25"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bakesnblooms"
+database_id = "80ca6af3-c589-4bbf-8921-45ed43a3fc74"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "bakesnblooms"
+
+[[ratelimits]]
+name = "PUBLIC_WRITE_RATE_LIMITER"
+namespace_id = "8164273951"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Resizes product photos for /media/...?w=480 (Images Free: 5,000 unique variants a month, never billed).
+[images]
+binding = "IMAGES"
+
+[vars]
+ADMIN_EMAIL = "admin@bakesnblooms.in"
+
+[previews.observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[previews.observability.traces]
+enabled = true
+head_sampling_rate = 1
+persist = true
+
+[previews.observability.issue_detection]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true

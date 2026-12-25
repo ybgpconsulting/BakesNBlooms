@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint and type check
+        run: npm run lint
+
+      - name: Unit and Worker tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Worker bundle (dry run)
+        run: npm run wrangler -- deploy --dry-run --outdir dist-worker
+
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+  e2e:
+    name: Browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Runs against a local Worker (wrangler dev) with its own local D1 state; nothing touches Cloudflare.
+      - name: Playwright
+        run: npm run test:e2e
+
+      - name: Playwright against the Node server (Hostinger)
+        run: npm run test:e2e:node
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

@@ -1,0 +1,33 @@
+name = "bakesnblooms-staging-REPLACE_WITH_STAGING_SUFFIX"
+main = "worker/index.ts"
+compatibility_date = "2026-09-25"
+workers_dev = true
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+binding = "ASSETS"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "REPLACE_WITH_STAGING_D1_NAME"
+database_id = "REPLACE_WITH_STAGING_D1_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "REPLACE_WITH_STAGING_R2_BUCKET"
+
+[[ratelimits]]
+name = "PUBLIC_WRITE_RATE_LIMITER"
+namespace_id = "REPLACE_WITH_STAGING_RATE_LIMIT_NAMESPACE_ID"
+
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[vars]
+ADMIN_EMAIL = "staging-admin@example.invalid"
+CORS_ORIGIN = "https://REPLACE_WITH_STAGING_HOST"
+PUBLIC_ORIGIN = "https://REPLACE_WITH_STAGING_HOST"
