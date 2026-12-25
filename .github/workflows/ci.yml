@@ -18,7 +18,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source (SHA-256 repository)
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git clone --depth=1 --no-checkout "$GITHUB_SERVER_URL/$REPOSITORY.git" "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" fetch --depth=1 origin "$REF"
+          git -C "$GITHUB_WORKSPACE" checkout --detach FETCH_HEAD
 
       - uses: actions/setup-node@v4
         with:
@@ -48,7 +55,14 @@ jobs:
     timeout-minutes: 20
     needs: checks
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source (SHA-256 repository)
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF: ${{ github.ref }}
+        run: |
+          git clone --depth=1 --no-checkout "$GITHUB_SERVER_URL/$REPOSITORY.git" "$GITHUB_WORKSPACE"
+          git -C "$GITHUB_WORKSPACE" fetch --depth=1 origin "$REF"
+          git -C "$GITHUB_WORKSPACE" checkout --detach FETCH_HEAD
 
       - uses: actions/setup-node@v4
         with:
