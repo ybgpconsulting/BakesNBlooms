@@ -35,7 +35,7 @@ export async function renderProductPage(ctx: SsrContext): Promise<Response | nul
   }
   if (!product && slug !== null) {
     const count = await env.DB.prepare('SELECT COUNT(*) AS total FROM products').first<{ total: number }>();
-    const initialized = await env.DB.prepare('SELECT key FROM settings LIMIT 1').first();
+    const initialized = await env.DB.prepare('SELECT `key` FROM settings LIMIT 1').first();
     if (Number(count?.total) === 0 && !initialized) {
       product = INITIAL_PRODUCTS.find((p) => p.slug === slug || p.id === slug);
     }

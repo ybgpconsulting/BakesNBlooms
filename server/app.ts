@@ -11,8 +11,9 @@ import { withSecurityHeaders } from '../worker/http';
 import { seedIfEmpty } from '../worker/store';
 import { compress, isCompressible, preferredEncoding } from './compression';
 import type { ServerConfig } from './config';
-import { backupIfDue, openDatabase } from './database';
+import { backupIfDue, openDatabase, SqliteD1 } from './database';
 import { MediaStore } from './media';
+import { MySqlD1, mysqlConfigFromEnv } from './mysql-database';
 import { RateLimiter } from './rate-limit';
 import { clientAddress, requestUrl, toFetchRequest } from './request';
 import { StaticFiles } from './static';
@@ -45,9 +46,13 @@ export function canonicalRedirect(url: URL, forceHttps: boolean): string | null 
   return target.href === url.href ? null : target.href;
 }
 
-export function createApp(config: ServerConfig, processEnv: NodeJS.ProcessEnv): App {
+export async function createApp(config: ServerConfig, processEnv: NodeJS.ProcessEnv): Promise<App> {
   const statics = new StaticFiles(path.join(config.appRoot, 'dist'));
-  const database = openDatabase(config.dataDir, path.join(config.appRoot, 'migrations'));
+  const migrationsDir = path.join(config.appRoot, 'migrations');
+  const mysqlConfig = mysqlConfigFromEnv(processEnv);
+  const database = mysqlConfig
+    ? await MySqlD1.open(mysqlConfig, config.dataDir, migrationsDir)
+    : openDatabase(config.dataDir, migrationsDir);
   const media = new MediaStore(config.dataDir);
   const backgroundTasks = new Set<Promise<unknown>>();
   const backupDir = path.join(config.dataDir, 'backups');
@@ -91,7 +96,7 @@ export function createApp(config: ServerConfig, processEnv: NodeJS.ProcessEnv): 
     if (now < nextBackupCheck) return;
     nextBackupCheck = now + BACKUP_CHECK_MS;
     try {
-      const file = backupIfDue(database, backupDir);
+      const file = database instanceof SqliteD1 ? backupIfDue(database, backupDir) : null;
       if (file) console.warn(`Database backed up to ${file}`);
     } catch (err) {
       console.error('Database backup failed.', err);
@@ -113,7 +118,7 @@ export function createApp(config: ServerConfig, processEnv: NodeJS.ProcessEnv): 
       return;
     }
     if (url.pathname === '/healthz') {
-      database.raw.prepare('SELECT 1').get();
+      await database.healthCheck();
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
       res.end('{"ok":true}');
       return;
@@ -231,7 +236,7 @@ export function createApp(config: ServerConfig, processEnv: NodeJS.ProcessEnv): 
         });
       }
       await Promise.race([Promise.allSettled(backgroundTasks), new Promise((resolve) => { setTimeout(resolve, 5_000).unref(); })]);
-      database.close();
+      await database.close();
     },
   };
 }

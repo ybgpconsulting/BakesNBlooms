@@ -257,8 +257,8 @@ export async function buildSitemap(env: Env, options: { seedIfEmpty?: boolean } 
   const [categories, products, homepageSetting, storeSetting] = await Promise.all([
     env.DB.prepare('SELECT slug, name, image FROM categories WHERE active = 1 ORDER BY display_order ASC, name ASC').all<{ slug: string; name: string; image?: string }>(),
     env.DB.prepare('SELECT * FROM products ORDER BY display_order ASC, name ASC').all<{ slug: string; name: string; images_json?: string; updated_at: string }>(),
-    env.DB.prepare('SELECT updated_at FROM settings WHERE key = ?').bind('homepage').first<{ updated_at: string }>(),
-    env.DB.prepare('SELECT updated_at FROM settings WHERE key = ?').bind('store').first<{ updated_at: string }>(),
+    env.DB.prepare('SELECT updated_at FROM settings WHERE `key` = ?').bind('homepage').first<{ updated_at: string }>(),
+    env.DB.prepare('SELECT updated_at FROM settings WHERE `key` = ?').bind('store').first<{ updated_at: string }>(),
   ]);
   const listedProducts = products.results.filter((row) => isIndexableProduct(productFromRow(row as Record<string, unknown>)));
   const productLastmod = products.results.map((product) => product.updated_at).filter(Boolean).sort().at(-1);

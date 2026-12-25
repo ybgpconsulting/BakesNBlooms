@@ -143,15 +143,18 @@ export async function requestRateKeys(request: Request, email: string, secret: s
 }
 
 export async function recordLoginAttempt(env: Env, key: string, now: number): Promise<number> {
-  const row = await env.DB.prepare(
-    `INSERT INTO login_rate_limits (key, window_started_at, failures) VALUES (?, ?, 1)
-     ON CONFLICT(key) DO UPDATE SET
-       window_started_at = CASE WHEN login_rate_limits.window_started_at <= ? THEN excluded.window_started_at ELSE login_rate_limits.window_started_at END,
-       failures = CASE WHEN login_rate_limits.window_started_at <= ? THEN 1 ELSE login_rate_limits.failures + 1 END
-     RETURNING failures`
-  ).bind(key, now, now - LOGIN_WINDOW_SECONDS, now - LOGIN_WINDOW_SECONDS).first<{ failures: number }>();
+  const results = await env.DB.batch([
+    env.DB.prepare(
+      `INSERT INTO login_rate_limits (\`key\`, window_started_at, failures) VALUES (?, ?, 1)
+       ON CONFLICT(\`key\`) DO UPDATE SET
+         window_started_at = CASE WHEN login_rate_limits.window_started_at <= ? THEN excluded.window_started_at ELSE login_rate_limits.window_started_at END,
+         failures = CASE WHEN login_rate_limits.window_started_at <= ? THEN 1 ELSE login_rate_limits.failures + 1 END`
+    ).bind(key, now, now - LOGIN_WINDOW_SECONDS, now - LOGIN_WINDOW_SECONDS),
+    env.DB.prepare('SELECT failures FROM login_rate_limits WHERE `key` = ?').bind(key),
+  ]);
+  const row = results[1]?.results?.[0] as { failures?: unknown } | undefined;
   if (!row) throw new Error('D1 did not return the updated login attempt count.');
-  return row.failures;
+  return Number(row.failures);
 }
 
 /** Failure ceiling for a rate-limit key: tight per IP, a looser backstop per account. */
@@ -169,7 +172,7 @@ export async function isLoginBlocked(env: Env, keys: string[], now: number): Pro
   await pruneLoginAttempts(env, now);
   const placeholders = keys.map(() => '?').join(',');
   const rows = await env.DB.prepare(
-    `SELECT key, failures FROM login_rate_limits WHERE key IN (${placeholders}) AND window_started_at > ?`
+    `SELECT \`key\`, failures FROM login_rate_limits WHERE \`key\` IN (${placeholders}) AND window_started_at > ?`
   ).bind(...keys, now - LOGIN_WINDOW_SECONDS).all<{ key: string; failures: number }>();
   return (rows.results ?? []).some((row) => Number(row.failures) >= loginFailureLimit(String(row.key)));
 }
@@ -179,7 +182,7 @@ export async function recordLoginFailure(env: Env, keys: string[], now: number):
 }
 
 export async function clearLoginFailures(env: Env, key: string): Promise<void> {
-  await env.DB.prepare('DELETE FROM login_rate_limits WHERE key = ?').bind(key).run();
+  await env.DB.prepare('DELETE FROM login_rate_limits WHERE `key` = ?').bind(key).run();
 }
 
 export async function pruneLoginAttempts(env: Env, now: number): Promise<void> {

@@ -84,6 +84,10 @@ export class SqliteD1 {
     return new PreparedStatement(this, sql);
   }
 
+  healthCheck(): void {
+    this.raw.prepare('SELECT 1').get();
+  }
+
   async batch(statements: PreparedStatement[]): Promise<unknown[]> {
     return this.transaction(() => statements.map((statement) => statement.execute()));
   }

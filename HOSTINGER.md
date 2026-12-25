@@ -1,6 +1,6 @@
 # Launching on Hostinger
 
-The website runs on Hostinger as one Express Node.js app: `dist-server/server.mjs` serves the pages, the admin panel and the API. Products, orders and settings are in one SQLite file, and photos are ordinary files next to it. Nothing from Cloudflare is needed.
+The website runs on Hostinger as one Express Node.js app: `dist-server/server.mjs` serves the pages, the admin panel and the API. Production uses Hostinger MySQL when its connection variables are configured; local development uses SQLite. Photos remain ordinary files in the app's persistent data folder.
 
 You need a Hostinger plan with **Node.js web apps** (Business web hosting or any Cloud plan).
 
@@ -25,6 +25,8 @@ npm run data:pull -- --out hostinger-data
 ```
 
 This only reads from Cloudflare. It creates the folder `hostinger-data/` with `bakesnblooms.sqlite` and `media/`. It is ignored by git because it contains orders and customer requests.
+
+When the app starts with MySQL configured, it imports the existing SQLite tables once, if `bakesnblooms.sqlite` is present in the data folder. The original SQLite file is left untouched. Copy the database and media folder into the persistent data folder before the first MySQL-backed start.
 
 ## 3. Create the app in hPanel
 
@@ -52,18 +54,20 @@ This only reads from Cloudflare. It creates the folder `hostinger-data/` with `b
 | `INDEXNOW_KEY` | your IndexNow key |
 | `VITE_CLARITY_PROJECT_ID` | optional, project ID from Microsoft Clarity |
 
+Create a MySQL database and user in hPanel, then add all five database settings as app environment variables: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` and `DB_PASSWORD`. Use the database connection details shown by Hostinger; `localhost` is accepted and is connected over IPv4. Keep these credentials out of Git. If all database settings are absent, the app uses SQLite instead; partial MySQL settings stop startup with a clear error.
+
 Do **not** set `NODE_ENV=production`: the install would skip the tools the build needs. Do not set `PORT`; Hostinger does.
 
 5. Deploy. Then open `/healthz`: it should answer `{"ok":true}`. If not, read the deployment's logs in hPanel.
 
-## 4. Upload the catalogue
+## 4. Upload the initial data
 
-The data folder is `bakesnblooms-data` in the account's home folder, **next to** `domains`, not inside it. Hostinger replaces the app folder on every deploy, and the server refuses to start if its data is in there.
+The persistent data folder is printed in the Node.js runtime startup log. For the current live site it is `/home/u561603848/domains/bakesnblooms.in/bakesnblooms-data`, outside the replaced `public_html` app folder. Hostinger replaces the app folder on every deploy, and the server refuses to start if its data is in there.
 
-1. Stop the app in hPanel.
-2. With the File Manager, SFTP or SSH, delete `bakesnblooms.sqlite`, `bakesnblooms.sqlite-wal` and `bakesnblooms.sqlite-shm` from `bakesnblooms-data` if they exist. They hold only the sample catalogue at this point. **Never do this after launch.**
-3. Upload the contents of `hostinger-data/` into `bakesnblooms-data`.
-4. Start the app and check `/shop`.
+1. Before the first deployment with MySQL credentials, take a Hostinger backup.
+2. For a fresh install, leave the data folder empty; the app seeds its built-in catalogue. To migrate existing data, upload `bakesnblooms.sqlite` and `media/` from `hostinger-data/` into `bakesnblooms-data`.
+3. Start the app. It applies the MySQL schema and imports the existing SQLite records once. It will refuse to import over non-empty MySQL tables. Keep the SQLite file as a source backup until the imported catalogue and orders are verified.
+4. Check `/healthz` and `/shop`.
 
 ## 5. Point the domain
 
@@ -109,8 +113,8 @@ If a sync fails, that page says why. The last figures from Google are kept for u
 ## Running it
 
 - **Updates:** push to the connected branch or redeploy. The data folder is untouched, and database changes are applied when the app starts. Hostinger can roll back to an earlier build.
-- **Backups:** one copy of the database a day in `bakesnblooms-data/backups`, the last seven kept. Photos are not in them, so download the whole `bakesnblooms-data` folder now and then.
-- **Restore:** stop the app, delete the `-wal` and `-shm` files, copy a backup over `bakesnblooms.sqlite`, start the app.
+- **Backups:** use hPanel's database backup/restore for MySQL. SQLite fallback keeps one copy a day in `bakesnblooms-data/backups` (last seven kept). Photos are not included; back up the whole data folder separately.
+- **Restore:** restore MySQL from hPanel. For SQLite, stop the app, remove its `-wal` and `-shm` files, copy the backup over `bakesnblooms.sqlite`, then start the app.
 - **New password:** repeat step 1 and replace `ADMIN_PASSWORD_HASH`. Changing `SESSION_SECRET` signs out every device.
 - **"Too many requests" for ordinary visitors:** if Hostinger's CDN is on, there may be a second proxy in front of the app. Set `TRUSTED_PROXY_HOPS=2`.
 

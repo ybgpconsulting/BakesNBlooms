@@ -54,7 +54,7 @@ before(async () => {
   cpSync(path.join(repoRoot, 'index.html'), path.join(appRoot, 'dist', 'index.html'));
   writeFileSync(path.join(appRoot, 'dist', 'assets', 'app-abc123.js'), `console.log(${JSON.stringify('x'.repeat(4000))})`);
   writeFileSync(path.join(appRoot, 'dist', '.secret'), 'hidden');
-  app = createApp(
+  app = await createApp(
     { appRoot, dataDir, port: 0, host: '127.0.0.1', forceHttps: true, trustedProxyHops: 1 },
     { ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD_HASH: passwordHash(ADMIN.password), SESSION_SECRET: randomBytes(32).toString('hex') },
   );
@@ -290,7 +290,7 @@ test('admin catalogue edits reach the public pages without losing data', async (
 
 test('admin queues can be paged past the first 200 rows', async () => {
   const folder = mkdtempSync(path.join(work, 'paging-'));
-  const paged = createApp(
+  const paged = await createApp(
     { appRoot, dataDir: folder, port: 0, host: '127.0.0.1', forceHttps: false, trustedProxyHops: 0 },
     { ADMIN_EMAIL: ADMIN.email, ADMIN_PASSWORD_HASH: passwordHash(ADMIN.password), SESSION_SECRET: randomBytes(32).toString('hex') },
   );

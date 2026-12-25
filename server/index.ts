@@ -16,7 +16,7 @@ const envFile = path.join(appRoot, '.env.server');
 if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 const config = readConfig(process.env, appRoot);
-const app = createApp(config, process.env);
+const app = await createApp(config, process.env);
 
 if (!app.env.ADMIN_PASSWORD_HASH || app.env.SESSION_SECRET.length < 32) {
   console.warn('Admin sign-in is off until ADMIN_PASSWORD_HASH and SESSION_SECRET (32+ characters) are set.');

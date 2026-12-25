@@ -60,21 +60,21 @@ export async function seedIfEmpty(env: Env): Promise<void> {
 async function seedDatabase(env: Env): Promise<void> {
   const existing = await env.DB.prepare('SELECT id FROM products LIMIT 1').first();
   if (existing) return;
-  const initialized = await env.DB.prepare('SELECT key FROM settings LIMIT 1').first();
+  const initialized = await env.DB.prepare('SELECT `key` FROM settings LIMIT 1').first();
   if (initialized) return;
   const now = new Date().toISOString();
   const categoryById = new Map(INITIAL_CATEGORIES.map((category) => [category.id, category]));
   const statements = [
     ...INITIAL_CATEGORIES.map((item) => env.DB.prepare('INSERT OR IGNORE INTO categories (id,name,slug,description,image,active,display_order) VALUES (?,?,?,?,?,?,?)').bind(item.id, item.name, item.slug, item.description, item.image, item.active ? 1 : 0, item.displayOrder)),
     ...INITIAL_PRODUCTS.map((item) => env.DB.prepare('INSERT OR IGNORE INTO products (id,name,slug,description,price,old_price,category_id,category_name,category_slug,images_json,featured,bestseller,available,display_order,weight_options_json,selected_weight,allow_flavour_selection,allow_custom_message,custom_message_placeholder,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(item.id, item.name, item.slug, item.description, item.price, item.oldPrice ?? null, item.categoryId, item.categoryName ?? categoryById.get(item.categoryId)?.name ?? null, item.categorySlug ?? categoryById.get(item.categoryId)?.slug ?? null, JSON.stringify(item.images), item.featured ? 1 : 0, item.bestseller ? 1 : 0, item.available ? 1 : 0, item.displayOrder, serializeWeightOptions(item), item.selectedWeight ?? null, item.allowFlavourSelection == null ? null : item.allowFlavourSelection ? 1 : 0, item.allowCustomMessage == null ? null : item.allowCustomMessage ? 1 : 0, item.customMessagePlaceholder ?? null, item.createdAt || now, item.updatedAt || now)),
-    env.DB.prepare('INSERT OR IGNORE INTO settings (key,value_json,updated_at) VALUES (?,?,?)').bind('store', JSON.stringify(INITIAL_SETTINGS), now),
-    env.DB.prepare('INSERT OR IGNORE INTO settings (key,value_json,updated_at) VALUES (?,?,?)').bind('delivery', JSON.stringify(INITIAL_DELIVERY_SETTINGS), now),
-    env.DB.prepare('INSERT OR IGNORE INTO settings (key,value_json,updated_at) VALUES (?,?,?)').bind('homepage', JSON.stringify(INITIAL_HOMEPAGE_CONFIG), now),
+    env.DB.prepare('INSERT OR IGNORE INTO settings (`key`,value_json,updated_at) VALUES (?,?,?)').bind('store', JSON.stringify(INITIAL_SETTINGS), now),
+    env.DB.prepare('INSERT OR IGNORE INTO settings (`key`,value_json,updated_at) VALUES (?,?,?)').bind('delivery', JSON.stringify(INITIAL_DELIVERY_SETTINGS), now),
+    env.DB.prepare('INSERT OR IGNORE INTO settings (`key`,value_json,updated_at) VALUES (?,?,?)').bind('homepage', JSON.stringify(INITIAL_HOMEPAGE_CONFIG), now),
   ];
   await env.DB.batch(statements);
 }
 
 export async function setting<T>(env: Env, key: string, fallback: T): Promise<T> {
-  const row = await env.DB.prepare('SELECT value_json FROM settings WHERE key = ?').bind(key).first<{ value_json: string }>();
+  const row = await env.DB.prepare('SELECT value_json FROM settings WHERE `key` = ?').bind(key).first<{ value_json: string }>();
   return row ? safeJsonParse(row.value_json, fallback) : fallback;
 }

@@ -25,6 +25,13 @@ export function indexNowPageUrl(path: string): string {
   return new URL(path, PRODUCTION_ORIGIN).toString();
 }
 
+function isMysqlSlugConflict(err: unknown, index: string): boolean {
+  if (typeof err !== 'object' || err === null || !('code' in err) || !('message' in err)) return false;
+  const message = String(err.message);
+  return (err.code === 'ER_DUP_ENTRY' && message.includes(index))
+    || (err.code === 'ER_BAD_NULL_ERROR' && /column 'id' cannot be null/i.test(message));
+}
+
 export function scheduleIndexNowSubmission(
   requestUrl: URL,
   env: Env,
@@ -46,7 +53,7 @@ export function scheduleIndexNowSubmission(
 }
 
 export async function saveSetting(env: Env, key: string, value: unknown): Promise<Response> {
-  await env.DB.prepare('INSERT OR REPLACE INTO settings (key,value_json,updated_at) VALUES (?,?,?)').bind(key, JSON.stringify(value), new Date().toISOString()).run();
+  await env.DB.prepare('INSERT OR REPLACE INTO settings (`key`,value_json,updated_at) VALUES (?,?,?)').bind(key, JSON.stringify(value), new Date().toISOString()).run();
   return json({ ok: true });
 }
 
@@ -117,7 +124,8 @@ export async function handleCatalogAdmin(route: AdminRouteContext): Promise<Resp
       if (/no column named allow_flavour_selection/i.test(diagnostic)) {
         return error('Product storage needs a database migration. Please contact the administrator.', 503);
       }
-      if (/unique constraint failed:\s*products\.slug/i.test(diagnostic)) {
+      if (/unique constraint failed:\s*products\.slug/i.test(diagnostic)
+        || isMysqlSlugConflict(err, 'products_slug_unique')) {
         return error('Another product already uses this URL slug. Change the product slug and try again.', 409);
       }
       return error('Product could not be saved. No changes were made. Please try again.', 500);
@@ -181,7 +189,8 @@ export async function handleCatalogAdmin(route: AdminRouteContext): Promise<Resp
     } catch (err) {
       const diagnostic = err instanceof Error ? err.message : String(err);
       console.error('category_save_failed', diagnostic);
-      if (/unique constraint failed:\s*categories\.slug/i.test(diagnostic)) {
+      if (/unique constraint failed:\s*categories\.slug/i.test(diagnostic)
+        || isMysqlSlugConflict(err, 'categories_slug_unique')) {
         return error('Another category already uses this URL slug. Change the category slug and try again.', 409);
       }
       return error('Category could not be saved. No changes were made. Please try again.', 500);

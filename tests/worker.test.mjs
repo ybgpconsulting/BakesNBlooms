@@ -55,7 +55,9 @@ function createEnv({ database = {}, assetHtml = html, publicOrigin, indexNowKey 
               },
             };
       },
-      async batch() { return []; },
+      async batch(statements) {
+        return database.batch ? database.batch(statements) : [];
+      },
     },
     MEDIA: {},
     ASSETS: {
@@ -1200,7 +1202,7 @@ test('an initialized empty catalogue is not repopulated with seeded products', a
         return {
           bind() { return this; },
           async first() {
-            if (query.includes('SELECT key FROM settings LIMIT 1')) return { key: 'store' };
+            if (query.includes('SELECT `key` FROM settings LIMIT 1')) return { key: 'store' };
             if (query.includes('SELECT COUNT(*) AS total FROM products')) return { total: 0 };
             return null;
           },
@@ -1531,25 +1533,33 @@ function loginRateLimitEnv() {
         return {
           bind(...bound) { values = bound; return this; },
           async first() {
-            if (query.startsWith('INSERT INTO login_rate_limits')) {
-              const count = (failures.get(values[0]) || 0) + 1;
-              failures.set(values[0], count);
-              return { failures: count };
-            }
             return null;
           },
           async all() {
-            if (query.startsWith('SELECT key, failures FROM login_rate_limits')) {
+            if (query.startsWith('SELECT failures FROM login_rate_limits WHERE `key`')) {
+              return { results: failures.has(values[0]) ? [{ failures: failures.get(values[0]) }] : [] };
+            }
+            if (query.startsWith('SELECT `key`, failures FROM login_rate_limits')) {
               const keys = values.slice(0, -1);
               return { results: keys.filter((key) => failures.has(key)).map((key) => ({ key, failures: failures.get(key) })) };
             }
             return { results: [] };
           },
           async run() {
-            if (query.startsWith('DELETE FROM login_rate_limits WHERE key')) failures.delete(values[0]);
-            return { success: true };
+            if (query.startsWith('INSERT INTO login_rate_limits')) {
+              const count = (failures.get(values[0]) || 0) + 1;
+              failures.set(values[0], count);
+              return { success: true, results: [], meta: { changes: 1 } };
+            }
+            if (query.startsWith('DELETE FROM login_rate_limits WHERE `key`')) failures.delete(values[0]);
+            return { success: true, results: [], meta: { changes: 1 } };
           },
         };
+      },
+      async batch(statements) {
+        const write = await statements[0].run();
+        const read = await statements[1].all();
+        return [write, read];
       },
     },
   });
@@ -1740,6 +1750,32 @@ test('product writes use an atomic upsert and persist optional nulls', async () 
   assert.equal(capturedValues[15], null);
   assert.equal(capturedValues[17], null);
   assert.equal(capturedValues[18], null);
+});
+
+test('product slug conflicts from MySQL return a conflict response', async () => {
+  const env = createEnv({
+    database: {
+      prepare() {
+        return {
+          bind() { return this; },
+          async first() { return { key: 'store' }; },
+          async run() {
+            const err = new Error("Column 'id' cannot be null");
+            err.code = 'ER_BAD_NULL_ERROR';
+            throw err;
+          },
+        };
+      },
+    },
+  });
+  const { response } = await request('/api/products', env, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', cookie: adminCookie(env) },
+    body: JSON.stringify({ ...INITIAL_PRODUCTS[0], id: 'new-product' }),
+  });
+
+  assert.equal(response.status, 409);
+  assert.match((await response.json()).error, /already uses this URL slug/i);
 });
 
 test('product validation errors return 422 without executing a write', async () => {

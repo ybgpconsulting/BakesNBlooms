@@ -49,14 +49,14 @@ async function readStored(env: Env): Promise<StoredRating> {
   if (!stored || typeof stored !== 'object') return {};
   const value = stored as StoredRating;
   if (value.fetchedAt && !(age(value.fetchedAt) < MAX_AGE_MS)) {
-    await env.DB.prepare('DELETE FROM settings WHERE key = ?').bind(SETTING_KEY).run();
+    await env.DB.prepare('DELETE FROM settings WHERE `key` = ?').bind(SETTING_KEY).run();
     return { attemptedAt: value.attemptedAt, error: value.error };
   }
   return value;
 }
 
 async function write(env: Env, value: StoredRating): Promise<void> {
-  await env.DB.prepare('INSERT OR REPLACE INTO settings (key,value_json,updated_at) VALUES (?,?,?)')
+  await env.DB.prepare('INSERT OR REPLACE INTO settings (`key`,value_json,updated_at) VALUES (?,?,?)')
     .bind(SETTING_KEY, JSON.stringify(value), new Date().toISOString()).run();
 }
 
