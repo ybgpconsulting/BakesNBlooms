@@ -70,7 +70,7 @@ export const PincodeChecker: React.FC<PincodeCheckerProps> = ({
             inputMode="numeric"
             pattern="[0-9]*"
             maxLength={6}
-            placeholder="e.g. 201310"
+            placeholder="e.g. 201308"
             value={pincode}
             onChange={(e) => {
               setPincode(e.target.value);

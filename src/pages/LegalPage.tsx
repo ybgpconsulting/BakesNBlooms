@@ -167,7 +167,7 @@ const policyContent: Record<
       {
         heading: '1. Service Area & Address Verification',
         body: [
-          'The configured service radius is 25 km from our store at Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Jagat Farm, Gamma 1, Greater Noida 201310.',
+          'The configured service radius is 25 km from our store at Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308.',
           'Delivery eligibility is checked for the exact address. A location inside the radius is not by itself a confirmed delivery booking; the store must confirm the product and address.',
         ],
       },

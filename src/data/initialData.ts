@@ -7,7 +7,7 @@ export const INITIAL_SETTINGS: StoreSettings = {
   phone: '+91 9999-10-10-13',
   whatsappNumber: '919999101013',
   email: 'hello@bakesnblooms.in',
-  address: 'Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Jagat Farm, Block E, Block F, Gamma 1, Greater Noida, Uttar Pradesh 201310',
+  address: 'Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308',
   mapsUrl: STORE_MAPS_URL,
   instagramUrl: '',
   facebookUrl: '',
@@ -353,7 +353,7 @@ export const INITIAL_HOMEPAGE_CONFIG: HomepageConfig = {
     },
     {
       title: 'Visit Jagat Farm, Gamma 1',
-      description: 'Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Greater Noida.',
+      description: 'Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308.',
       icon: 'MapPin',
     },
     {

@@ -144,6 +144,8 @@ export function htmlResponse(
   headers.set('content-type', 'text/html; charset=utf-8');
   headers.set('x-content-type-options', 'nosniff');
   if (url?.pathname === '/') {
+    // "/" answers with Markdown or HTML depending on Accept, so a shared cache must keep them apart.
+    headers.append('vary', 'Accept');
     headers.set('link', '</llms.txt>; rel="alternate"; type="text/plain", </>; rel="alternate"; type="text/markdown"');
   }
   headers.set('x-frame-options', 'SAMEORIGIN');

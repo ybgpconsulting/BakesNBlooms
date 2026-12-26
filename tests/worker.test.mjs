@@ -864,7 +864,7 @@ test('GET / returns valid HTML without consuming the fallback asset response', a
   assert.match(body, new RegExp(`<meta name="description" content="${INITIAL_SETTINGS.metaDescription.replaceAll('&', '&amp;').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}" \\/>`));
   assert.doesNotMatch(body, /<meta name="keywords"/i);
   assert.match(body, /<h1[^>]*>\s*Fresh blooms, artisan cakes &amp; thoughtful hampers\./);
-  assert.match(body, /Bakes N Blooms is located at Shop No 1, S Block, Savitri Market/);
+  assert.match(body, /Bakes N Blooms is located at Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308/);
   assert.match(body, /href="tel:\+919999101013"/);
   assert.match(body, /Opening hours: Mon - Sun: 08:00 AM - 10:00 PM/);
   assert.doesNotMatch(body, /stale fallback|<script[^>]*>[^<]*FAQPage/);
@@ -927,6 +927,7 @@ test('homepage negotiates a Markdown representation and advertises it with Link 
     headers: { Accept: 'text/markdown, text/plain;q=0.5' },
   });
   assert.equal(markdown.response.headers.get('content-type'), 'text/markdown; charset=utf-8');
+  assert.equal(markdown.response.headers.get('vary'), 'Accept');
   const markdownBody = await markdown.response.text();
   assert.match(markdownBody, /^# Bakes N Blooms/);
   assert.match(markdownBody, /\[Terms and conditions\]\(https:\/\/bakesnblooms\.in\/terms-and-conditions\)/);
@@ -1452,7 +1453,7 @@ test('Bakes N Blooms business markup uses configured facts and the published ret
   assert.ok(localBusiness);
   assert.equal(localBusiness.name, 'Bakes N Blooms');
   assert.equal(localBusiness.telephone, '+919999101013');
-  assert.equal(localBusiness.address.postalCode, '201310');
+  assert.equal(localBusiness.address.postalCode, '201308');
   assert.equal(localBusiness.address.addressLocality, 'Greater Noida');
   assert.equal(localBusiness.openingHoursSpecification[0].opens, '08:00');
   assert.equal(localBusiness.openingHoursSpecification[0].closes, '22:00');

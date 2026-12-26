@@ -2,7 +2,7 @@
 -- Deliberately minimal: no customer name, phone, address or cake message is stored.
 CREATE TABLE IF NOT EXISTS orders (
   id TEXT PRIMARY KEY,                -- client-generated order key (UUID), also the idempotency key
-  reference TEXT NOT NULL UNIQUE,     -- short reference included in the WhatsApp message, e.g. CNM-3F9A12C4
+  reference TEXT NOT NULL UNIQUE,     -- short reference included in the WhatsApp message, e.g. BNB-3F9A12C4
   items_json TEXT NOT NULL,           -- [{productId, name, weight, flavour, quantity, unitPrice, lineTotal}]
   item_count INTEGER NOT NULL,
   subtotal REAL NOT NULL,             -- recomputed by the Worker from catalogue prices

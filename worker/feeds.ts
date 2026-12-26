@@ -413,6 +413,7 @@ ${productLinks.join('\n') || `- Browse the [current catalogue](${publicOrigin}/s
     headers: {
       'content-type': 'text/markdown; charset=utf-8',
       'cache-control': 'public, max-age=60, stale-while-revalidate=300',
+      vary: 'Accept',
       'x-content-type-options': 'nosniff',
       link: `<${publicOrigin}/>; rel="canonical"`,
     },

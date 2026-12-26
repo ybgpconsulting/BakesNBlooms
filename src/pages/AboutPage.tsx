@@ -131,7 +131,7 @@ export const AboutPage: React.FC = () => {
         </div>
 
         {/* Action Banner */}
-        <div className="bg-[#b83a52] text-[#F8F1E9] rounded-2xl p-8 sm:p-12 text-center space-y-5 border border-[#244E3B]">
+        <div className="bg-[#b83a52] text-[#F8F1E9] rounded-2xl p-8 sm:p-12 text-center space-y-5 border border-[#8E2840]">
           <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B83A52]">Visit or Order</span>
           <h2 className="font-serif text-2xl sm:text-4xl font-normal tracking-tight text-white">
             Visit Our Store or Order Online

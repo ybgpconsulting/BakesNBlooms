@@ -100,7 +100,7 @@ export const NotFoundPage: React.FC = () => {
         {/* Local Address Reminder */}
         <div className="pt-2 text-xs text-[#6E5A52] flex items-center justify-center gap-1.5">
           <MapPin className="w-3.5 h-3.5 text-[#B83A52] shrink-0" />
-          <span>Shop No 1, S Block, Savitri Market, Jagat Farm, Gamma 1, Greater Noida 201310</span>
+          <span>Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308</span>
         </div>
       </div>
     </div>

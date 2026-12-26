@@ -113,7 +113,7 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
     },
     '/contact': {
       title: 'Contact Bakes N Blooms | Jagat Farm, Greater Noida',
-      description: 'Visit Bakes N Blooms at Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Jagat Farm, Gamma 1, Greater Noida. Call or message the store to ask about products and delivery availability.',
+      description: 'Visit Bakes N Blooms at Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308. Call or message the store to ask about products and delivery availability.',
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         <nav aria-label="Breadcrumb" class="text-xs text-[#6E5A52]">
           <a href="/" class="hover:underline">Home</a> &gt; <span class="font-semibold text-[#2E1A16]">Contact Us</span>

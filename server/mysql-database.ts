@@ -457,7 +457,7 @@ export class MySqlD1 {
   constructor(private readonly pool: Pool) {}
 
   static async open(config: MySqlConfig, dataDir: string, migrationsDir: string): Promise<MySqlD1> {
-    const database = new MySqlD1(createPool({
+    const pool = createPool({
       ...config,
       waitForConnections: true,
       connectionLimit: 5,
@@ -465,7 +465,13 @@ export class MySqlD1 {
       charset: 'utf8mb4',
       enableKeepAlive: true,
       connectTimeout: 10000,
-    }));
+    });
+    // Without strict mode MySQL turns the NULL that translateD1Sql uses to reject a slug clash into '',
+    // which would overwrite the other product instead of failing.
+    pool.on('connection', (connection) => {
+      void connection.query("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION'");
+    });
+    const database = new MySqlD1(pool);
     try {
       await database.initialize(dataDir, migrationsDir);
       return database;

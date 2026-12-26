@@ -143,12 +143,13 @@ export async function requestRateKeys(request: Request, email: string, secret: s
 }
 
 export async function recordLoginAttempt(env: Env, key: string, now: number): Promise<number> {
+  // MySQL applies these assignments left to right, so failures must be set while window_started_at is still the old one.
   const results = await env.DB.batch([
     env.DB.prepare(
       `INSERT INTO login_rate_limits (\`key\`, window_started_at, failures) VALUES (?, ?, 1)
        ON CONFLICT(\`key\`) DO UPDATE SET
-         window_started_at = CASE WHEN login_rate_limits.window_started_at <= ? THEN excluded.window_started_at ELSE login_rate_limits.window_started_at END,
-         failures = CASE WHEN login_rate_limits.window_started_at <= ? THEN 1 ELSE login_rate_limits.failures + 1 END`
+         failures = CASE WHEN login_rate_limits.window_started_at <= ? THEN 1 ELSE login_rate_limits.failures + 1 END,
+         window_started_at = CASE WHEN login_rate_limits.window_started_at <= ? THEN excluded.window_started_at ELSE login_rate_limits.window_started_at END`
     ).bind(key, now, now - LOGIN_WINDOW_SECONDS, now - LOGIN_WINDOW_SECONDS),
     env.DB.prepare('SELECT failures FROM login_rate_limits WHERE `key` = ?').bind(key),
   ]);

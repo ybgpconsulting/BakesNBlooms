@@ -3,6 +3,7 @@
 
 import { INITIAL_SETTINGS } from '../src/data/initialData';
 import { getLowestPrice, getLowestWeightOption } from '../src/utils/productPricing';
+import { publicAssetUrl } from './feeds';
 import { json, readJson } from './http';
 import { productFromRow, setting } from './store';
 import { type Env, workerPublicOrigin } from './config';
@@ -178,6 +179,7 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
     const rows = await (typeof categorySlug === 'string'
       ? statement.bind(categorySlug, Number(limit)).all<Record<string, unknown>>()
       : statement.bind(Number(limit)).all<Record<string, unknown>>());
+    const publicOrigin = workerPublicOrigin(env);
     const products = rows.results.map((row) => {
       const product = productFromRow(row);
       const price = getLowestPrice(product);
@@ -191,7 +193,8 @@ export async function handleMcpRequest(request: Request, env: Env): Promise<Resp
         ...(price.oldPrice !== undefined ? { oldPrice: price.oldPrice } : {}),
         ...(product.categoryName ? { categoryName: product.categoryName } : {}),
         ...(product.categorySlug ? { categorySlug: product.categorySlug } : {}),
-        images: product.images,
+        url: `${publicOrigin}/product/${encodeURIComponent(product.slug)}`,
+        images: product.images.map((image) => publicAssetUrl(image, publicOrigin)),
       };
     });
     return rpc(id, { content: [{ type: 'text', text: JSON.stringify(products) }], isError: false }, url.origin);

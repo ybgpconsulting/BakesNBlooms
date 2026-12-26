@@ -71,6 +71,8 @@ The persistent data folder is printed in the Node.js runtime startup log. For th
 3. Start the app. It applies the MySQL schema and imports the existing SQLite records once. It will refuse to import over non-empty MySQL tables. Keep the SQLite file as a source backup until the imported catalogue and orders are verified.
 4. Check `/healthz` and `/shop`.
 
+The import happens only once, and only into empty MySQL tables. After the site has started with the sample catalogue, uploading a `bakesnblooms.sqlite` does nothing if an import was already recorded; if none was, the app refuses to start until the file is removed.
+
 ## 5. Point the domain
 
 At the registrar (GoDaddy), either change the nameservers to the two Hostinger shows for the domain, or keep GoDaddy's and set the A record it shows. If email for the domain is already set up, copy its MX and TXT records first when changing nameservers. DNS can take up to a day. Then make sure the SSL certificate is active in hPanel.

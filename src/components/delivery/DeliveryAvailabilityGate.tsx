@@ -259,7 +259,7 @@ export const DeliveryAvailabilityGate: React.FC = () => {
                   className="w-full py-3 px-6 rounded-full bg-[#FFFFFF] hover:bg-[#F3E8DC] border border-[#E7DACB] active:scale-98 text-[#6E5A52] hover:text-[#2E1A16] font-semibold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <Mail className="w-3.5 h-3.5 text-[#B83A52]" />
-                  <span>Enter Postal Pincode (e.g. 201310)</span>
+                  <span>Enter Postal Pincode (e.g. 201308)</span>
                 </button>
               </div>
 

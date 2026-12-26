@@ -38,10 +38,10 @@ const baseOrganizationSchema = {
       email: INITIAL_SETTINGS.email,
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Jagat Farm, Block E, Block F, Gamma 1',
+        streetAddress: 'Shop No 1, Savitri Market, Jagat Farms, Gamma 1',
         addressLocality: 'Greater Noida',
         addressRegion: 'Uttar Pradesh',
-        postalCode: '201310',
+        postalCode: '201308',
         addressCountry: 'IN',
       },
       hasMap: STORE_MAPS_URL,
