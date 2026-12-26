@@ -113,6 +113,11 @@ export async function renderHomePage(ctx: SsrContext): Promise<Response> {
       </div>
       <p class="mt-5 text-xs text-[#6E5A52]">Opening hours: ${escapeHtml(storeSettings.openingHours)}</p>
       <p class="mt-2 text-xs text-[#6E5A52]">Call <a href="tel:${escapeHtml(storeSettings.phone.replace(/[^0-9+]/g, ''))}" class="underline">${escapeHtml(storeSettings.phone)}</a></p>
+      <nav class="mt-6 flex flex-wrap justify-center gap-4 text-xs" aria-label="About and policies">
+        <a href="/about" class="underline">About Bakes N Blooms</a>
+        <a href="/contact" class="underline">Contact</a>
+        <a href="/terms-and-conditions" class="underline">Terms and conditions</a>
+      </nav>
     </header>
     ${categoryLinksHtml ? `<section class="mx-auto max-w-3xl text-sm text-[#2E1A16]"><h2 class="font-serif text-2xl">Shop by category</h2><ul class="mt-3 space-y-1">${categoryLinksHtml}</ul></section>` : ''}
     ${productLinksHtml ? `<section class="mx-auto mt-8 max-w-3xl text-sm text-[#2E1A16]"><h2 class="font-serif text-2xl">Popular cakes, flowers and gifts</h2><ul class="mt-3 space-y-1">${productLinksHtml}</ul></section>` : ''}

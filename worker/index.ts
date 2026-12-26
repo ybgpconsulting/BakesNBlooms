@@ -7,6 +7,7 @@ import { handleApi } from './api';
 import { handleMedia } from './media';
 import { handleHtmlWithSsrSeo } from './ssr';
 import { handleIndexNowKeyRequest } from './indexnow';
+import { handleMcpRequest, mcpServerCardResponse } from './mcp';
 import { syncGoogleRatingIfDue } from './google-rating';
 import { seedIfEmpty } from './store';
 import { type Env, PRODUCTION_ORIGIN, workerPublicOrigin } from './config';
@@ -17,6 +18,12 @@ export default { async fetch(request: Request, env: Env, ctx: ExecutionContext):
     if (env.GOOGLE_BUSINESS_LOCATION) ctx.waitUntil(syncGoogleRatingIfDue(env));
     const publicOrigin = workerPublicOrigin(env);
     const isStaging = Boolean(env.PUBLIC_ORIGIN);
+    if (url.pathname === '/.well-known/mcp/server-card.json') {
+      return withSecurityHeaders(mcpServerCardResponse(request, env), url);
+    }
+    if (url.pathname === '/api/mcp') {
+      return withSecurityHeaders(await handleMcpRequest(request, env), url);
+    }
     if (/^\/[A-Za-z0-9-]{8,128}\.txt$/.test(url.pathname)) {
       const keyResponse = !isStaging && url.origin === PRODUCTION_ORIGIN
         ? handleIndexNowKeyRequest(url.pathname, request.method, env.INDEXNOW_KEY)

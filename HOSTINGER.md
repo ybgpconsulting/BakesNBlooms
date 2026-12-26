@@ -95,6 +95,8 @@ At the registrar (GoDaddy), either change the nameservers to the two Hostinger s
 
 Products need a description, a photo and a price above zero to be indexed and listed in the sitemap.
 
+Agent discovery is available at `https://bakesnblooms.in/.well-known/mcp/server-card.json`. Its read-only Streamable HTTP endpoint is `/api/mcp`, with `get_store_info` and `list_products` tools; it cannot change the catalogue or place orders. The homepage also negotiates Markdown for `Accept: text/markdown`, links to `/llms.txt` and the Markdown alternate via its `Link` header, and declares `Content-Signal: search=yes, ai-train=no` in `robots.txt`.
+
 ## 8. Connect the live Google rating (optional)
 
 Once a day the site can fetch the shop's rating and review count from Google and use them on every page and in the search description. Until this is set up, it shows the figures saved under **Admin → Settings → Google rating**.

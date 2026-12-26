@@ -143,6 +143,9 @@ export function htmlResponse(
   headers.delete('etag');
   headers.set('content-type', 'text/html; charset=utf-8');
   headers.set('x-content-type-options', 'nosniff');
+  if (url?.pathname === '/') {
+    headers.set('link', '</llms.txt>; rel="alternate"; type="text/plain", </>; rel="alternate"; type="text/markdown"');
+  }
   headers.set('x-frame-options', 'SAMEORIGIN');
   const qrImageSource = url?.pathname.startsWith('/admin/')
     ? ' https://api.qrserver.com/v1/create-qr-code/'

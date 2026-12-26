@@ -2,6 +2,7 @@
 /** Server-side SEO entry point: picks the per-route renderer in ./ssr/ and applies staging noindex rewriting. */
 
 import { type Env, PRODUCTION_ORIGIN, workerPublicOrigin } from './config';
+import { buildHomeMarkdown } from './feeds';
 import { type SsrContext, htmlResponse } from './ssr/html';
 import { buildPageData, injectPageData, injectRoutePreloads } from './ssr/page-data';
 import { renderCategoryPage } from './ssr/category';
@@ -16,6 +17,9 @@ import { normalizeStoreSeoSettings } from '../src/utils/localSeo';
 export { escapeHtml, htmlResponse, injectSsrMeta, replaceRootContent } from './ssr/html';
 
 export async function handleHtmlWithSsrSeo(request: Request, env: Env, url: URL): Promise<Response> {
+  if (url.pathname === '/' && acceptsMarkdown(request.headers.get('accept'))) {
+    return buildHomeMarkdown(env);
+  }
   const assetRes = await env.ASSETS.fetch(request);
   const contentType = assetRes.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) {
@@ -49,6 +53,14 @@ export async function handleHtmlWithSsrSeo(request: Request, env: Env, url: URL)
   headers.delete('etag');
   headers.set('x-robots-tag', 'noindex, nofollow');
   return new Response(stagingHtml, { status: response.status, statusText: response.statusText, headers });
+}
+
+function acceptsMarkdown(accept: string | null): boolean {
+  return Boolean(accept?.split(',').some((mediaType) => {
+    const [type, ...parameters] = mediaType.trim().split(';');
+    return type.trim().toLowerCase() === 'text/markdown'
+      && !parameters.some((parameter) => /^\s*q\s*=\s*0(?:\.0*)?\s*$/i.test(parameter));
+  }));
 }
 
 export async function renderHtmlWithSsrSeo(assetRes: Response, sourceHtml: string, env: Env, url: URL): Promise<Response> {

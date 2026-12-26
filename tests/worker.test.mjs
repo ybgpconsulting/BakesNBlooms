@@ -914,6 +914,93 @@ test('GET /shop returns SSR SEO HTML and drops stale entity/body headers', async
   assert.equal(env.assetResponses[0].bodyUsed, false);
 });
 
+test('homepage negotiates a Markdown representation and advertises it with Link headers', async () => {
+  const shell = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  const htmlResponse = await request('/', createEnv({ assetHtml: shell }));
+  assert.match(htmlResponse.response.headers.get('link'), /<\/llms\.txt>;\s*rel="alternate";\s*type="text\/plain"/);
+  assert.match(htmlResponse.response.headers.get('link'), /<\/>;\s*rel="alternate";\s*type="text\/markdown"/);
+  const homepage = await htmlResponse.response.text();
+  assert.match(homepage, /<a href="\/about"/);
+  assert.match(homepage, /<a href="\/terms-and-conditions"/);
+
+  const markdown = await request('/', createEnv({ assetHtml: shell }), {
+    headers: { Accept: 'text/markdown, text/plain;q=0.5' },
+  });
+  assert.equal(markdown.response.headers.get('content-type'), 'text/markdown; charset=utf-8');
+  const markdownBody = await markdown.response.text();
+  assert.match(markdownBody, /^# Bakes N Blooms/);
+  assert.match(markdownBody, /\[Terms and conditions\]\(https:\/\/bakesnblooms\.in\/terms-and-conditions\)/);
+
+  const declined = await request('/', createEnv({ assetHtml: shell }), {
+    headers: { Accept: 'text/markdown;q=0, text/html' },
+  });
+  assert.match(declined.response.headers.get('content-type'), /text\/html/);
+});
+
+test('MCP server card advertises the read-only public MCP endpoint', async () => {
+  const { response } = await request('/.well-known/mcp/server-card.json');
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /application\/json/);
+  assert.equal(response.headers.get('access-control-allow-origin'), '*');
+  const card = await response.json();
+  assert.equal(card.serverInfo.name, 'bakes-n-blooms');
+  assert.equal(card.serverInfo.version, '1.0.0');
+  assert.equal(card.transport.endpoint, 'https://bakesnblooms.in/api/mcp');
+  assert.deepEqual(card.capabilities, { tools: {} });
+  assert.ok(card.tools.some((tool) => tool.name === 'list_products'));
+});
+
+test('MCP endpoint supports initialize, tool discovery, and read-only store lookup', async () => {
+  const post = (body, extraHeaders = {}) => request('/api/mcp', createEnv(), {
+    method: 'POST',
+    headers: {
+      Accept: 'application/json, text/event-stream',
+      'Content-Type': 'application/json',
+      ...extraHeaders,
+    },
+    body: JSON.stringify(body),
+  });
+  const initialized = await post({
+    jsonrpc: '2.0', id: 1, method: 'initialize',
+    params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test-client', version: '1' } },
+  });
+  assert.equal(initialized.response.status, 200);
+  assert.equal(initialized.response.headers.get('access-control-allow-origin'), 'https://bakesnblooms.in');
+  assert.equal((await initialized.response.json()).result.protocolVersion, '2025-06-18');
+
+  const listed = await post({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+  const tools = (await listed.response.json()).result.tools;
+  assert.deepEqual(tools.map((tool) => tool.name), ['get_store_info', 'list_products']);
+
+  const store = await post({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'get_store_info', arguments: {} } });
+  const storeResult = (await store.response.json()).result;
+  assert.equal(storeResult.isError, false);
+  assert.equal(JSON.parse(storeResult.content[0].text).businessName, INITIAL_SETTINGS.businessName);
+
+  const notification = await post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+  assert.equal(notification.response.status, 202);
+});
+
+test('MCP endpoint rejects cross-origin requests and invalid tool arguments', async () => {
+  const headers = {
+    Accept: 'application/json, text/event-stream',
+    'Content-Type': 'application/json',
+  };
+  const crossOrigin = await request('/api/mcp', createEnv(), {
+    method: 'POST',
+    headers: { ...headers, Origin: 'https://attacker.example' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+  });
+  assert.equal(crossOrigin.response.status, 403);
+
+  const invalidCall = await request('/api/mcp', createEnv(), {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'list_products', arguments: { limit: 500 } } }),
+  });
+  assert.equal((await invalidCall.response.json()).error.code, -32602);
+});
+
 test('staging public URLs use the isolated origin and are excluded from indexing', async () => {
   const stagingOrigin = 'https://bakesnblooms-staging-check.workers.dev';
   const stagingEnv = createEnv();
@@ -1295,11 +1382,13 @@ test('robots policy applies the private-path exclusions to all crawlers', async 
   const body = await response.text();
   assert.match(body, /User-agent: \*\s+Allow: \/\s+Disallow: \/admin\/\s+Disallow: \/api\//);
   assert.match(body, /Sitemap: https:\/\/bakesnblooms\.in\/sitemap\.xml/);
+  assert.match(body, /Content-Signal: search=yes, ai-train=no/);
+  assert.doesNotMatch(body, /User-agent: (?:GPTBot|ClaudeBot|Google-Extended)\s+Disallow: \//);
   assert.doesNotMatch(body, /User-agent: Googlebot/i);
   for (const agent of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Agent', 'MistralAI-User']) {
     assert.match(body, new RegExp(`User-agent: ${agent}\\s+Allow: \\/`));
   }
-  for (const agent of ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Bytespider', 'CCBot']) {
+  for (const agent of ['anthropic-ai', 'Bytespider', 'CCBot']) {
     assert.match(body, new RegExp(`User-agent: ${agent}\\s+Disallow: \\/`));
   }
 });
@@ -2555,6 +2644,8 @@ test('site schema uses saved store settings and only parses opening hours it und
   assert.deepEqual(profileUrls(store).filter((url) => !url.includes('maps.app.goo.gl')), ['https://instagram.com/bakesnblooms', 'https://zomato.onelink.me/xqzv/abc']);
   const graph = buildSiteGraph(store, { enabled: true, radiusKm: 25, storeLatitude: 28.5, storeLongitude: 77.3 }, 'https://bakesnblooms.in');
   const bakery = graph['@graph'].find((entry) => entry['@type'] === 'Bakery');
+  const organization = graph['@graph'].find((entry) => entry['@type'] === 'Organization');
+  assert.equal(organization.address, store.address);
   assert.equal(bakery.email, 'shop@example.com');
   assert.deepEqual(bakery.openingHoursSpecification[0], {
     '@type': 'OpeningHoursSpecification',

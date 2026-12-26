@@ -8,6 +8,7 @@ import { escapeHtml } from './ssr';
 import { json } from './http';
 import { productFromRow, seedIfEmpty, setting } from './store';
 import { isIndexableProduct } from '../src/utils/seo';
+import { getLowestPrice } from '../src/utils/productPricing';
 import { type Env, PRODUCTION_ORIGIN, workerPublicOrigin } from './config';
 
 export function xmlEscape(value: string): string {
@@ -364,6 +365,60 @@ ${productLinks || '- Browse the [shop](' + publicOrigin + '/shop) for current av
   });
 }
 
+export async function buildHomeMarkdown(env: Env): Promise<Response> {
+  const publicOrigin = workerPublicOrigin(env);
+  const [store, categories, products] = await Promise.all([
+    setting(env, 'store', INITIAL_SETTINGS),
+    env.DB.prepare('SELECT slug, name FROM categories WHERE active = 1 ORDER BY display_order ASC, name ASC')
+      .all<{ slug: string; name: string }>(),
+    env.DB.prepare(
+      'SELECT * FROM products WHERE available = 1 ORDER BY featured DESC, bestseller DESC, display_order ASC, name ASC LIMIT 12'
+    ).all<Record<string, unknown>>(),
+  ]);
+  const clean = (value: string | undefined) =>
+    // oxlint-disable-next-line no-control-regex -- remove controls and line breaks from public Markdown
+    (value || '').replace(/[\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const label = (value: string) => clean(value).replace(/([\\`*_{}[\]()#+.!|>])/g, '\\$1');
+  const productLinks = products.results.map((row) => {
+    const product = productFromRow(row);
+    const price = getLowestPrice(product).price;
+    return `- [${label(product.name)}](${publicOrigin}/product/${encodeURIComponent(product.slug)})${Number.isFinite(price) && price > 0 ? ` — from ₹${price}` : ''}`;
+  });
+  const body = `# ${label(store.businessName)} — flowers, bakery and gift hampers
+
+> ${clean(store.businessName)} is located at ${clean(store.address)}.
+
+## Visit or contact
+- Address: ${clean(store.address)}
+- Phone: ${clean(store.phone)}
+- Email: ${clean(store.email)}
+- Opening hours: ${clean(store.openingHours)}
+- [Directions](${clean(store.mapsUrl)})
+
+## Shop
+- [Browse the current catalogue](${publicOrigin}/shop)
+${categories.results.map((category) => `- [${label(category.name)}](${publicOrigin}/category/${encodeURIComponent(category.slug)})`).join('\n')}
+
+## Featured products
+${productLinks.join('\n') || `- Browse the [current catalogue](${publicOrigin}/shop) for available products.`}
+
+## More information
+- [About Bakes N Blooms](${publicOrigin}/about)
+- [Contact](${publicOrigin}/contact)
+- [Terms and conditions](${publicOrigin}/terms-and-conditions)
+- [Privacy policy](${publicOrigin}/privacy-policy)
+- [Delivery information](${publicOrigin}/shipping-and-delivery)
+`;
+  return new Response(body, {
+    headers: {
+      'content-type': 'text/markdown; charset=utf-8',
+      'cache-control': 'public, max-age=60, stale-while-revalidate=300',
+      'x-content-type-options': 'nosniff',
+      link: `<${publicOrigin}/>; rel="canonical"`,
+    },
+  });
+}
+
 export function buildArdManifest(env: Env): Response {
   const publicOrigin = workerPublicOrigin(env);
   const hostname = new URL(publicOrigin).hostname;
@@ -439,17 +494,9 @@ Allow: /
 Disallow: /admin/
 Disallow: /api/
 
-# Training crawlers remain blocked by policy.
-User-agent: GPTBot
-Disallow: /
-
-User-agent: ClaudeBot
-Disallow: /
+Content-Signal: search=yes, ai-train=no
 
 User-agent: anthropic-ai
-Disallow: /
-
-User-agent: Google-Extended
 Disallow: /
 
 User-agent: Bytespider

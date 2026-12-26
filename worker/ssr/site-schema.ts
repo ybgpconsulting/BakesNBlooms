@@ -84,6 +84,7 @@ export function buildSiteGraph(store: StoreSettings, delivery: DeliverySettings 
         name: store.businessName,
         url: origin,
         logo: { '@type': 'ImageObject', url: `${origin}organization-logo-1024x1024.png`, width: 1024, height: 1024 },
+        address: store.address,
         ...(store.email ? { email: store.email } : {}),
         telephone,
         ...(sameAs.length ? { sameAs } : {}),
