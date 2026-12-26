@@ -3,7 +3,7 @@
 
 import { INITIAL_CATEGORIES, INITIAL_DELIVERY_SETTINGS, INITIAL_HOMEPAGE_CONFIG, INITIAL_PRODUCTS, INITIAL_SETTINGS } from '../src/data/initialData';
 import type { Product } from '../src/types';
-import { clearLoginFailures, createSession, isAdmin, isLoginBlocked, recordLoginFailure, requestRateKeys, revokeAdminSession, sessionCookie, verifyPassword } from './auth';
+import { clearLoginFailures, createSession, isAdmin, requestRateKeys, reserveLoginAttempt, revokeAdminSession, sessionCookie, verifyPassword } from './auth';
 import { categoryFromRow, productFromRow, setting } from './store';
 import { decodeURIComponentSafe, error, hasAllowedAdminRequestOrigin, invalidBodyResponse, json, noStore, readJson } from './http';
 import { googleRatingStatus, syncGoogleRating } from './google-rating';
@@ -42,11 +42,10 @@ export async function handleApi(
     let body: { email?: string; password?: string };
     try { body = await readJson(request); } catch (err) { return invalidBodyResponse(err, 'Invalid login request.'); }
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-    // Rate-limit on the email that was typed, and count only failures, so nobody can lock the
-    // owner out simply by sending requests.
+    // Rate-limit on the email that was typed, so junk sent under other emails cannot lock the owner out.
     const keys = await requestRateKeys(request, email.slice(0, 320), env.SESSION_SECRET);
     const now = Math.floor(Date.now() / 1000);
-    if (await isLoginBlocked(env, keys, now)) {
+    if (!(await reserveLoginAttempt(env, keys, now))) {
       return error('Too many unsuccessful login attempts. Please try again later.', 429);
     }
     const candidatePassword = typeof body.password === 'string' && body.password.length <= 1024 ? body.password : '';
@@ -59,7 +58,6 @@ export async function handleApi(
       || body.password.length > 1024
       || !passwordMatches
     ) {
-      await recordLoginFailure(env, keys, now);
       return error('Invalid email or password.', 401);
     }
     await Promise.all(keys.map((key) => clearLoginFailures(env, key)));

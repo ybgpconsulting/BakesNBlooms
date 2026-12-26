@@ -2,7 +2,7 @@
 /** SSR for /product/:slug: product meta, Product JSON-LD and crawlable detail markup. */
 
 import { getLowestPrice, getLowestWeightOption, getWeightPrice } from '../../src/utils/productPricing';
-import { getProductMetaDescription, isIndexableProduct } from '../../src/utils/seo';
+import { getPageTitle, getProductMetaDescription, isIndexableProduct } from '../../src/utils/seo';
 import type { Product } from '../../src/types';
 import { INITIAL_PRODUCTS, INITIAL_SETTINGS } from '../../src/data/initialData';
 import { normalizeWhatsAppNumber } from '../../src/utils/urls';
@@ -51,7 +51,7 @@ export async function renderProductPage(ctx: SsrContext): Promise<Response | nul
     const heroSrcSet = fullImageUrl ? getResponsiveSrcSet(fullImageUrl) : undefined;
     const productUrl = `${publicOrigin}/product/${encodeURIComponent(productData.slug || slug)}`;
     const categorySlug = productData.categorySlug;
-    const title = `${productData.name} | Bakes N Blooms, Jagat Farm, Greater Noida`;
+    const title = getPageTitle(productData.name);
     const description = getProductMetaDescription(productData);
     const requestedWeight = url.searchParams.get('weight')?.trim();
     const selectedVariant = requestedWeight

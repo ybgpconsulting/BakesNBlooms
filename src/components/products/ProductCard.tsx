@@ -131,7 +131,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
             className={`pressable absolute bottom-2.5 right-2.5 z-10 inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-3 text-[12px] font-bold uppercase tracking-[0.06em] shadow-[0_10px_22px_-10px_rgba(46,26,22,0.7)] transition-all sm:bottom-3.5 sm:right-3.5 sm:px-4 ${
               product.available
                 ? 'bg-[#B83A52] text-[#FDF9F4] hover:bg-[#8E2840]'
-                : 'cursor-not-allowed bg-[#EFE5DA] text-[#9C8A80]'
+                : 'cursor-not-allowed bg-[#EFE5DA] text-[#7A675E]'
             }`}
           >
             {justAdded ? (
@@ -153,9 +153,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, priority = fa
               {product.name}
             </Link>
             <span className="shrink-0 pt-0.5 text-right font-mono text-[12px] leading-tight text-[#2E1A16] sm:text-[13px]">
-              <span className="text-[#9C8A80]">{hasVariants ? 'from ' : ''}</span>₹{lowest.price.toLocaleString('en-IN')}
+              <span className="text-[#7A675E]">{hasVariants ? 'from ' : ''}</span>₹{lowest.price.toLocaleString('en-IN')}
               {lowest.oldPrice && lowest.oldPrice > lowest.price && (
-                <span className="block text-[11px] text-[#9C8A80] line-through">₹{lowest.oldPrice.toLocaleString('en-IN')}</span>
+                <span className="block text-[11px] text-[#7A675E] line-through">₹{lowest.oldPrice.toLocaleString('en-IN')}</span>
               )}
             </span>
           </div>

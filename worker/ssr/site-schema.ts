@@ -62,6 +62,13 @@ export function profileUrls(store: StoreSettings): string[] {
   return [...urls];
 }
 
+/** Street and pincode from the saved address, so Google never reads a different one from the page. */
+export function addressParts(address: string): { streetAddress: string; postalCode?: string } {
+  const streetAddress = address.split(/,\s*(?:Greater\s+)?Noida\b/i)[0].trim() || address;
+  const postalCode = address.match(/\b[1-9]\d{5}\b(?!.*\b[1-9]\d{5}\b)/)?.[0];
+  return { streetAddress, ...(postalCode ? { postalCode } : {}) };
+}
+
 function phoneE164(phone: string): string {
   const digits = phone.replace(/[^0-9+]/g, '');
   return digits.startsWith('+') ? digits : `+${digits}`;
@@ -107,10 +114,9 @@ export function buildSiteGraph(store: StoreSettings, delivery: DeliverySettings 
         currenciesAccepted: 'INR',
         address: {
           '@type': 'PostalAddress',
-          streetAddress: 'Shop No 1, Savitri Market, Jagat Farms, Gamma 1',
+          ...addressParts(store.address),
           addressLocality: 'Greater Noida',
           addressRegion: 'Uttar Pradesh',
-          postalCode: '201308',
           addressCountry: 'IN',
         },
         ...(delivery?.enabled

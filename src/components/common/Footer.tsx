@@ -122,7 +122,7 @@ export const Footer: React.FC = () => {
                     className="group flex min-h-14 items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 transition-colors hover:border-[#E23744]/70 hover:bg-white/10"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white">
-                      <img src="https://cdn.simpleicons.org/zomato/E23744" alt="" width={20} height={20} loading="lazy" className="h-5 w-5" />
+                      <img src="/brand-icons/zomato.svg" alt="" width={20} height={20} loading="lazy" className="h-5 w-5" />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[10px] text-[#F2B8BF]">Order on</span>
@@ -139,7 +139,7 @@ export const Footer: React.FC = () => {
                     className="group flex min-h-14 items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 px-3 py-2 transition-colors hover:border-[#FC8019]/70 hover:bg-white/10"
                   >
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white">
-                      <img src="https://cdn.simpleicons.org/swiggy/FC8019" alt="" width={20} height={20} loading="lazy" className="h-5 w-5" />
+                      <img src="/brand-icons/swiggy.svg" alt="" width={20} height={20} loading="lazy" className="h-5 w-5" />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-[10px] text-[#F2B8BF]">Order on</span>
@@ -233,7 +233,7 @@ export const Footer: React.FC = () => {
           <nav aria-label="Footer legal and consumer rights navigation" className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:max-w-xl sm:mx-auto text-center">
             <Link to="/privacy-policy" className="inline-flex min-h-6 items-center hover:text-white transition-colors">Privacy Policy</Link>
             <span aria-hidden="true">&bull;</span>
-            <Link to="/terms-and-conditions" className="inline-flex min-h-6 items-center hover:text-white transition-colors">Terms of Service</Link>
+            <Link to="/terms-and-conditions" className="inline-flex min-h-6 items-center hover:text-white transition-colors">Terms &amp; Conditions</Link>
             <span aria-hidden="true">&bull;</span>
             <Link to="/data-request" className="inline-flex min-h-6 items-center hover:text-white transition-colors">Data Rights (DPDP)</Link>
             <span aria-hidden="true">&bull;</span>
@@ -256,13 +256,13 @@ export const Footer: React.FC = () => {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Looking to grow your business? Designed and developed by YBGP. Visit ybgp.in"
-            className="flex w-full max-w-[24.5rem] items-center justify-between gap-4 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-left transition-colors hover:bg-white/10 sm:ml-auto"
+            className="flex w-full max-w-[24.5rem] items-center justify-between gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-3 text-left transition-colors hover:bg-white/10 sm:ml-auto sm:gap-3 sm:px-4"
           >
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="text-[13px] font-semibold leading-snug text-white">Looking to grow your business?</span>
-              <span className="text-xs leading-snug text-[#F2B8BF]">Designed and developed by YBGP</span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="whitespace-nowrap text-xs font-semibold leading-snug text-white sm:text-[13px]">Looking to grow your business?</span>
+              <span className="whitespace-nowrap text-[11px] leading-snug text-[#F2B8BF] sm:text-xs">Designed and developed by YBGP</span>
             </span>
-            <span className="flex h-10 w-[6rem] shrink-0 items-center justify-center rounded-lg bg-white px-2">
+            <span className="flex h-9 w-16 shrink-0 items-center justify-center rounded-lg bg-white px-2 sm:h-10 sm:w-24">
               <img src="/ybgp-logo-240w.webp" alt="Designed and developed by YBGP" width={240} height={96} loading="lazy" decoding="async" className="h-auto max-h-7 w-full object-contain" />
             </span>
           </a>

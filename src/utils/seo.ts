@@ -3,6 +3,13 @@ import { getLowestPrice } from './productPricing';
 
 export const PRODUCTION_ORIGIN = 'https://bakesnblooms.in';
 
+/** Page title with the shop name, plus the city when it still fits in a Google result (about 60 characters). */
+export function getPageTitle(name: string): string {
+  const title = `${name} | Bakes N Blooms`;
+  const withCity = `${title} Greater Noida`;
+  return withCity.length <= 60 ? withCity : title;
+}
+
 export function getPublicOrigin(
   location: Pick<Location, 'hostname' | 'origin'> | undefined =
     typeof window !== 'undefined' ? window.location : undefined

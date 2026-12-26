@@ -30,7 +30,8 @@ function createEnv({ failRevocationReads = false } = {}) {
       async all() { return { results: [] }; },
       async run() {
         if (query.startsWith('INSERT OR IGNORE INTO admin_session_revocations')) revoked.set(args[0], args[1]);
-        return { success: true };
+        // Logins read their attempt count back from the same batch.
+        return { success: true, results: [{ failures: 1 }] };
       },
     };
   };

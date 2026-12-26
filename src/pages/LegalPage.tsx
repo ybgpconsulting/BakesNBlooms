@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, FileText, Truck, RotateCcw } from 'lucide-react';
 import { Breadcrumbs } from '../components/common/Breadcrumbs';
 import { SEO } from '../components/common/SEO';
-import { getProductionUrl } from '../utils/seo';
+import { getPageTitle, getProductionUrl } from '../utils/seo';
 
 export type PolicyKey = 'privacy' | 'terms' | 'shipping' | 'returns';
 
@@ -98,7 +98,7 @@ const policyContent: Record<
     ],
   },
   terms: {
-    title: 'Terms of Service',
+    title: 'Terms & Conditions',
     description: 'Terms governing use of the Bakes N Blooms website and the information shown for listed products.',
     icon: FileText,
     intro:
@@ -225,7 +225,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ page }) => {
       {
         '@type': 'WebPage',
         '@id': getProductionUrl(canonicalMap[page]),
-        name: `${content.title} | Bakes N Blooms Jagat Farm, Greater Noida`,
+        name: getPageTitle(content.title),
         description: content.description,
         url: getProductionUrl(canonicalMap[page]),
       },
@@ -242,7 +242,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ page }) => {
   return (
     <div className="min-h-screen text-[#2E1A16] py-12 sm:py-20">
       <SEO
-        title={`${content.title} | Bakes N Blooms Jagat Farm, Greater Noida`}
+        title={getPageTitle(content.title)}
         description={content.description}
         canonical={canonicalMap[page]}
         schema={legalSchema}
@@ -270,7 +270,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ page }) => {
           <div className="flex flex-wrap gap-2 pb-8 mb-10 border-b border-[#F8F1E9]">
             {[
               { id: 'privacy', label: 'Privacy Policy', path: '/privacy-policy' },
-              { id: 'terms', label: 'Terms of Service', path: '/terms-and-conditions' },
+              { id: 'terms', label: 'Terms & Conditions', path: '/terms-and-conditions' },
               { id: 'returns', label: 'Refund & Cancellation', path: '/returns-policy' },
               { id: 'shipping', label: 'Shipping & Delivery', path: '/shipping-and-delivery' },
             ].map((tab) => (

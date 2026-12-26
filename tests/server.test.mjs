@@ -217,6 +217,25 @@ test('a failed batch leaves the database unchanged', async () => {
   database.close();
 });
 
+test('the old default address is corrected, and an address typed in the admin is kept', () => {
+  const sql = readFileSync(path.join(migrations, '0013_store_address.sql'), 'utf8');
+  const database = new SqliteD1(':memory:');
+  applyMigrations(database, migrations);
+  const run = (key, value) => {
+    database.raw.prepare('INSERT OR REPLACE INTO settings (`key`, value_json, updated_at) VALUES (?, ?, ?)').run(key, JSON.stringify(value), 'now');
+    database.raw.exec(sql);
+    return JSON.parse(database.raw.prepare('SELECT value_json FROM settings WHERE `key` = ?').get(key).value_json);
+  };
+  const oldAddress = 'Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Jagat Farm, Block E, Block F, Gamma 1, Greater Noida, Uttar Pradesh 201310';
+  assert.deepEqual(run('store', { phone: '1', address: oldAddress }), { phone: '1', address: 'Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308' });
+  assert.deepEqual(run('store', { address: 'Shop 9, New Road, Noida 201301' }), { address: 'Shop 9, New Road, Noida 201301' });
+  assert.deepEqual(run('homepage', { d: 'Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Greater Noida.' }), { d: 'Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308.' });
+  // The Hostinger MySQL copy of this change must use the same text.
+  const mysqlCode = readFileSync(path.join(repoRoot, 'server', 'mysql-database.ts'), 'utf8');
+  for (const [, text] of sql.matchAll(/'(Shop No 1[^']+)'/g)) assert.ok(mysqlCode.includes(`'${text}'`), text);
+  database.close();
+});
+
 test('daily backups are complete copies and only the latest seven are kept', () => {
   const directory = path.join(work, 'backups-test');
   const database = openDatabase(path.join(work, 'backup-source'), migrations);

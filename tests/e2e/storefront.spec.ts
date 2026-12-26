@@ -152,7 +152,7 @@ test('pages load without Content-Security-Policy violations', async ({ page }) =
 });
 
 test('no page scrolls sideways at common screen widths', async ({ page }) => {
-  for (const width of [360, 768, 1280, 1366]) {
+  for (const width of [320, 360, 768, 1280, 1366, 1440, 1600]) {
     await page.setViewportSize({ width, height: 768 });
     for (const path of ['/', '/shop', '/contact']) {
       await page.goto(path);

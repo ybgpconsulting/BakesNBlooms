@@ -132,17 +132,17 @@ export const AboutPage: React.FC = () => {
 
         {/* Action Banner */}
         <div className="bg-[#b83a52] text-[#F8F1E9] rounded-2xl p-8 sm:p-12 text-center space-y-5 border border-[#8E2840]">
-          <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#B83A52]">Visit or Order</span>
+          <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#FDF9F4]">Visit or Order</span>
           <h2 className="font-serif text-2xl sm:text-4xl font-normal tracking-tight text-white">
             Visit Our Store or Order Online
           </h2>
-          <p className="text-xs sm:text-sm text-[#F2B8BF] max-w-xl mx-auto leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#FDF9F4] max-w-xl mx-auto leading-relaxed">
             Use the delivery checker and contact the store to confirm serviceability and delivery details.
           </p>
           <div className="pt-3 flex flex-wrap items-center justify-center gap-4">
             <Link
               to="/shop"
-              className="px-8 py-3.5 rounded-xl bg-[#B83A52] hover:bg-[#8E2840] text-[#FDF9F4] text-xs font-bold font-sans tracking-wide inline-flex items-center gap-2 transition-colors"
+              className="px-8 py-3.5 rounded-xl bg-[#FDF9F4] hover:bg-[#F3E8DC] text-[#8E2840] text-xs font-bold font-sans tracking-wide inline-flex items-center gap-2 transition-colors"
             >
               <span>Explore Catalogue</span>
               <ArrowRight className="w-4 h-4" />

@@ -72,7 +72,7 @@ export const HomePage: React.FC = () => {
                 <li key={step.title} className="flex flex-col bg-[#2E1A16] p-6 sm:p-8">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-[12px] uppercase tracking-[0.14em] text-[#F2B8BF]">{step.when}</span>
-                    <span className="font-display text-5xl leading-none text-[#B83A52]">{String(index + 1).padStart(2, '0')}</span>
+                    <span className="font-display text-5xl leading-none text-[#D2566D]">{String(index + 1).padStart(2, '0')}</span>
                   </div>
                   <span className="mt-10 flex h-12 w-12 items-center justify-center rounded-full bg-[#B83A52] text-[#FDF9F4]">
                     <Icon className="h-5 w-5" aria-hidden="true" />

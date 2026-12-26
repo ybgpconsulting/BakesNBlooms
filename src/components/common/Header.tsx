@@ -48,7 +48,7 @@ const OrderDropdown: React.FC<{ options: OrderOption[]; mobile?: boolean }> = ({
           <img src={primaryPartner.logo} alt={`${primaryPartner.name} logo`} className="h-4 w-4 shrink-0 sm:hidden" />
         )}
         <span className="max-[360px]:hidden sm:hidden">{primaryPartner?.name || 'Order'}</span>
-        <span className="hidden sm:inline">Order Now</span>
+        <span className="hidden whitespace-nowrap sm:inline">Order Now</span>
         <ChevronDown className="hidden h-3.5 w-3.5 transition-transform group-open:rotate-180 sm:block" />
       </summary>
       <div
@@ -115,13 +115,13 @@ export const Header: React.FC = () => {
     {
       name: 'Swiggy',
       href: safeExternalUrl(settings.swiggyUrl),
-      logo: 'https://cdn.simpleicons.org/swiggy/FC8019',
+      logo: '/brand-icons/swiggy.svg',
       color: '#FC8019',
     },
     {
       name: 'Zomato',
       href: safeExternalUrl(settings.zomatoUrl),
-      logo: 'https://cdn.simpleicons.org/zomato/E23744',
+      logo: '/brand-icons/zomato.svg',
       color: '#E23744',
     },
     {
@@ -219,7 +219,7 @@ export const Header: React.FC = () => {
       )}
 
       {/* Tier 2: Full-Width Editorial Masthead */}
-      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-2 px-4 sm:h-[5.5rem] sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl min-[1440px]:max-w-[96rem] items-center justify-between gap-2 px-4 sm:h-[5.5rem] sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand Identity */}
         <div className="flex items-center gap-4">
           <Link to="/" aria-label="Bakes N Blooms home" className="group flex shrink-0 items-center gap-1.5 sm:gap-3">
@@ -230,9 +230,9 @@ export const Header: React.FC = () => {
               height={400}
               fetchPriority="high"
               decoding="async"
-              className="h-12 w-12 shrink-0 rounded-xl object-contain sm:h-20 sm:w-20"
+              className="h-12 w-12 shrink-0 rounded-xl object-contain sm:h-20 sm:w-20 xl:h-16 xl:w-16"
             />
-            <Wordmark className="whitespace-nowrap text-sm text-[#2E1A16] transition-colors group-hover:text-[#8E2840] min-[375px]:text-base sm:text-xl lg:text-[1.75rem]" />
+            <Wordmark className="whitespace-nowrap text-sm text-[#2E1A16] transition-colors group-hover:text-[#8E2840] min-[375px]:text-base sm:text-xl lg:text-[1.75rem] xl:text-[1.35rem]" />
             <span className="sr-only">Bakes N Blooms · Flowers, Bakery and Hampers</span>
           </Link>
 
@@ -249,7 +249,7 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Desktop Center Navigation */}
-        <nav className="hidden xl:flex items-center gap-1">
+        <nav className="hidden xl:flex items-center min-[1440px]:gap-1">
           {navLinks.map((item) => (
             <Link
               key={item.name}
@@ -392,7 +392,7 @@ export const Header: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   autoFocus
-                  className="w-full pl-11 pr-4 py-3.5 bg-[#F8F1E9] border border-[#E7DACB] rounded-full text-sm sm:text-base text-[#1F1310] placeholder-[#9C8A80] focus:outline-none focus:border-[#b83a52]"
+                  className="w-full pl-11 pr-4 py-3.5 bg-[#F8F1E9] border border-[#E7DACB] rounded-full text-sm sm:text-base text-[#1F1310] placeholder-[#7A675E] focus:outline-none focus:border-[#b83a52]"
                 />
                 <Search className="w-5 h-5 text-[#6E5A52] absolute left-3.5 top-3.5" />
               </div>

@@ -16,7 +16,7 @@ import { MobileProductGallery } from '../components/products/MobileProductGaller
 import { useCart } from '../context/CartContext';
 import { useStore } from '../context/StoreContext';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
-import { getProductMetaDescription, getProductionUrl } from '../utils/seo';
+import { getPageTitle, getProductMetaDescription, getProductionUrl } from '../utils/seo';
 import { getLowestWeightOption, getWeightPrice } from '../utils/productPricing';
 import { CAKE_FLAVOURS } from '../data/cakeFlavours';
 import { useDeliveryAvailability } from '../context/DeliveryContext';
@@ -204,7 +204,7 @@ export const ProductDetailPage: React.FC = () => {
   return (
     <div className="min-h-screen text-[#2E1A16] pb-36 md:py-16">
       <SEO
-        title={`${product.name} | Bakes N Blooms, Jagat Farm, Greater Noida`}
+        title={getPageTitle(product.name)}
         description={getProductMetaDescription(product)}
         canonical={productUrl}
         image={product.images?.[0]}

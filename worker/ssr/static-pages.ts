@@ -4,6 +4,7 @@
 import { getBusinessLinks } from '../../src/utils/businessLinks';
 import { INITIAL_DELIVERY_SETTINGS, INITIAL_SETTINGS } from '../../src/data/initialData';
 import type { DeliverySettings, StoreSettings } from '../../src/types';
+import { getPageTitle } from '../../src/utils/seo';
 import { getSsrProductLinks } from '../feeds';
 import { setting } from '../store';
 import { type SsrContext, escapeHtml, htmlResponse, injectSsrMeta } from './html';
@@ -113,14 +114,14 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
     },
     '/contact': {
       title: 'Contact Bakes N Blooms | Jagat Farm, Greater Noida',
-      description: 'Visit Bakes N Blooms at Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308. Call or message the store to ask about products and delivery availability.',
+      description: `Visit Bakes N Blooms at ${store.address}. Call or message the store to ask about products and delivery availability.`,
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
         <nav aria-label="Breadcrumb" class="text-xs text-[#6E5A52]">
           <a href="/" class="hover:underline">Home</a> &gt; <span class="font-semibold text-[#2E1A16]">Contact Us</span>
         </nav>
         <div class="text-center max-w-2xl mx-auto">
           <span class="inline-block px-3.5 py-1 text-[11px] font-bold text-[#B83A52] uppercase tracking-[0.2em] mb-3 rounded-full bg-white border border-[#E7DACB]">Store Concierge &amp; Visit</span>
-          <h1 class="font-serif text-3xl sm:text-5xl font-normal text-[#2E1A16] tracking-tight">Connect With Our Boutique</h1>
+          <h1 class="font-serif text-3xl sm:text-5xl font-normal text-[#2E1A16] tracking-tight">Visit Bakes N Blooms in Jagat Farm</h1>
           <p class="mt-4 text-sm sm:text-base text-[#6E5A52] leading-relaxed">Visit us at ${address}. Opening hours: ${escapeHtml(store.openingHours)}. Call ${phoneLink} or use the contact page to ask about products and delivery availability.</p>
         </div>
       </main>`,
@@ -147,7 +148,7 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
       },
     },
     '/shipping-and-delivery': {
-      title: 'Shipping & Delivery Policy | Bakes N Blooms Jagat Farm, Greater Noida',
+      title: getPageTitle('Shipping & Delivery Policy'),
       description: 'Check the configured delivery area, address verification, and how Bakes N Blooms confirms applicable charges and delivery timing.',
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#6E5A52]">
@@ -168,7 +169,7 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
       </main>`,
     },
     '/returns-policy': {
-      title: 'Cancellation, Returns & Refund Policy | Bakes N Blooms Jagat Farm, Greater Noida',
+      title: getPageTitle('Cancellation, Returns & Refund Policy'),
       description: 'Cancellation, return, and refund policy for products prepared on demand at Bakes N Blooms.',
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#6E5A52]">
@@ -181,7 +182,7 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
       </main>`,
     },
     '/terms-and-conditions': {
-      title: 'Terms & Conditions | Bakes N Blooms Jagat Farm, Greater Noida',
+      title: getPageTitle('Terms & Conditions'),
       description: 'Terms and conditions governing online ordering, product fulfillment, and delivery at Bakes N Blooms Jagat Farm, Greater Noida.',
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#6E5A52]">
@@ -194,7 +195,7 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
       </main>`,
     },
     '/privacy-policy': {
-      title: 'Privacy Policy | Bakes N Blooms Jagat Farm, Greater Noida',
+      title: getPageTitle('Privacy Policy'),
       description: 'How Bakes N Blooms collects, uses, and protects customer information on this website and order channels.',
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#6E5A52]">
@@ -207,7 +208,7 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
       </main>`,
     },
     '/cancellation-and-refund-policy': {
-      title: 'Cancellation & Refund Policy | Bakes N Blooms Jagat Farm, Greater Noida',
+      title: getPageTitle('Cancellation & Refund Policy'),
       description: 'Cancellation, return, and refund policy for products prepared on demand at Bakes N Blooms.',
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#6E5A52]">
@@ -220,7 +221,7 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
       </main>`,
     },
     '/refund-policy': {
-      title: 'Refund Policy | Bakes N Blooms Jagat Farm, Greater Noida',
+      title: getPageTitle('Refund Policy'),
       description: 'Refund policy for products prepared on demand at Bakes N Blooms.',
       bodyHtml: `<main class="min-h-screen bg-[#F8F1E9] text-[#2E1A16] py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
         <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#6E5A52]">
@@ -257,6 +258,25 @@ function staticRouteMeta(publicOrigin: string, store: StoreSettings, delivery: D
         </div>
       </main>`,
     },
+  };
+}
+
+const POLICY_PAGES = new Set(['/shipping-and-delivery', '/returns-policy', '/terms-and-conditions', '/privacy-policy', '/cancellation-and-refund-policy', '/refund-policy']);
+
+/** Page and breadcrumb data for the policy pages, matching what LegalPage.tsx adds in the browser. */
+function policySchema(route: StaticRouteMeta, canonical: string, publicOrigin: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebPage', '@id': canonical, name: route.title, description: route.description, url: canonical },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${publicOrigin}/` },
+          { '@type': 'ListItem', position: 2, name: route.title.split(' | ')[0], item: canonical },
+        ],
+      },
+    ],
   };
 }
 
@@ -304,7 +324,7 @@ export async function renderStaticOrNotFoundPage(ctx: SsrContext): Promise<Respo
       title: routeConfig.title,
       description: routeConfig.description,
       canonical,
-      schema: routeConfig.schema,
+      schema: routeConfig.schema ?? (POLICY_PAGES.has(pathname) ? policySchema(routeConfig, canonical, publicOrigin) : undefined),
       bodyHtml,
       robots: routeConfig.robots,
     });

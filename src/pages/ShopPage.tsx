@@ -168,13 +168,13 @@ export const ShopPage: React.FC = () => {
               {showSearchInput ? <X className="h-4 w-4" /> : <Search className="h-4 w-4" />}
             </button>
 
-            <label className="flex items-center gap-2 text-xs font-medium text-[#6E5A52]">
-              <span>Sort by</span>
+            <label className="flex min-w-0 items-center gap-2 text-xs font-medium text-[#6E5A52]">
+              <span className="max-[340px]:sr-only">Sort by</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value)}
                 aria-label="Sort by"
-                className="max-w-[12rem] cursor-pointer rounded-full border border-[#E7DACB] bg-[#F8F1E9] px-3.5 py-2 text-xs font-medium text-[#2E1A16] focus:border-[#2E1A16] focus:outline-none focus:ring-1 focus:ring-[#2E1A16]"
+                className="min-w-0 max-w-[12rem] cursor-pointer rounded-full border border-[#E7DACB] bg-[#F8F1E9] px-3.5 py-2 text-xs font-medium text-[#2E1A16] focus:border-[#2E1A16] focus:outline-none focus:ring-1 focus:ring-[#2E1A16]"
               >
                 <option value="recommended" className="bg-white">Recommended</option>
                 <option value="price-low" className="bg-white">Price: Low to High</option>
@@ -185,7 +185,7 @@ export const ShopPage: React.FC = () => {
 
             <button
               onClick={() => setShowMobileFilters(!showMobileFilters)}
-              className="md:hidden flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#2E1A16] text-[#F8F1E9] text-xs font-semibold shadow-xs cursor-pointer"
+              className="md:hidden flex shrink-0 items-center gap-1.5 px-4 py-2 rounded-full bg-[#2E1A16] text-[#F8F1E9] text-xs font-semibold shadow-xs cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filters</span>

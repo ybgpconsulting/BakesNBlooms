@@ -185,6 +185,19 @@ const SQLITE_MIGRATIONS: Record<string, (connection: PoolConnection) => Promise<
       WHERE p.category_name IS NULL OR p.category_slug IS NULL
         OR p.category_name <> c.name OR p.category_slug <> c.slug`);
   },
+  '0013_store_address.sql': async (connection) => {
+    const replaceText = 'UPDATE settings SET value_json = REPLACE(value_json, ?, ?) WHERE `key` = ?';
+    await connection.execute(replaceText, [
+      'Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Jagat Farm, Block E, Block F, Gamma 1, Greater Noida, Uttar Pradesh 201310',
+      'Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308',
+      'store',
+    ]);
+    await connection.execute(replaceText, [
+      'Shop No 1, S Block, Savitri Market, nearby Amrit Plaza, Greater Noida.',
+      'Shop No 1, Savitri Market, Jagat Farms, Gamma 1, Greater Noida 201308.',
+      'homepage',
+    ]);
+  },
 };
 
 function readUrlConfig(value: string | undefined): Partial<MySqlConfig> | null {

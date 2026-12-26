@@ -27,8 +27,8 @@ export const ContactPage: React.FC = () => {
   const formattedWhatsApp = formatIndianMobileNumber(cleanWhatsApp);
   const whatsappUrl = generateWhatsAppUrl(cleanWhatsApp, WHATSAPP_ORDER_MESSAGE);
   const deliveryPartners = [
-    { name: 'Zomato', url: settings.zomatoUrl, logo: 'https://cdn.simpleicons.org/zomato/E23744' },
-    { name: 'Swiggy', url: settings.swiggyUrl, logo: 'https://cdn.simpleicons.org/swiggy/FC8019' },
+    { name: 'Zomato', url: settings.zomatoUrl, logo: '/brand-icons/zomato.svg' },
+    { name: 'Swiggy', url: settings.swiggyUrl, logo: '/brand-icons/swiggy.svg' },
     { name: 'Magicpin', url: settings.magicpinUrl, logo: '' },
   ].filter((partner) => partner.url && safeExternalUrl(partner.url));
 

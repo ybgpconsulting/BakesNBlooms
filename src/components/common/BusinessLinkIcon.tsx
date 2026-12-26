@@ -7,7 +7,7 @@ const brandAssets: Partial<Record<BusinessLinkIconName, string>> = {
   googlemaps: '/brand-icons/googlemaps-pin-256.png',
   zomato: '/brand-icons/zomato-official.png',
   swiggy: '/brand-icons/swiggy-app-256.png',
-  whatsapp: '/brand-icons/whatsapp-app-256.png',
+  whatsapp: '/brand-icons/whatsapp-official.svg',
   instagram: '/brand-icons/instagram-official-256.png',
   magicpin: '/brand-icons/magicpin-brand-256.png',
 };

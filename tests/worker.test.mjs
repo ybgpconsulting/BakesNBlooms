@@ -840,7 +840,7 @@ test('GET / returns valid HTML without consuming the fallback asset response', a
   assert.doesNotMatch(response.headers.get('content-security-policy'), /fonts\.(googleapis|gstatic)\.com/);
   assert.doesNotMatch(response.headers.get('content-security-policy'), /style-src(-elem)? [^;]*'unsafe-inline'/);
   assert.match(response.headers.get('content-security-policy'), /style-src-attr 'unsafe-inline'/);
-  assert.match(response.headers.get('content-security-policy'), /img-src[^;]*https:\/\/cdn\.simpleicons\.org/);
+  assert.doesNotMatch(response.headers.get('content-security-policy'), /simpleicons/);
   assert.doesNotMatch(response.headers.get('content-security-policy'), /img-src[^;]*https:\/\/api\.qrserver\.com/);
   assert.match(response.headers.get('content-security-policy'), /img-src[^;]*https:\/\/tile\.openstreetmap\.org/);
   assert.match(response.headers.get('content-security-policy'), /img-src[^;]*https:\/\/b\.zmtcdn\.com/);
@@ -1363,7 +1363,7 @@ test('product pages do not add unverified dietary claims or keywords metadata', 
   assert.ok(product);
   const { response } = await request(`/product/${encodeURIComponent(product.slug)}`);
   const body = await response.text();
-  assert.match(body, new RegExp(`<title>${product.name} \\| Bakes N Blooms, Jagat Farm, Greater Noida<\\/title>`));
+  assert.match(body, new RegExp(`<title>${product.name} \\| Bakes N Blooms Greater Noida<\\/title>`));
   assert.doesNotMatch(body, /<meta name="keywords"/i);
   assert.doesNotMatch(body, /100% Pure Vegetarian|eggless/i);
 });
@@ -1675,6 +1675,30 @@ test('login failures are capped at five per IP', async () => {
   assert.equal(await login(env, '203.0.113.8', 'wrong-password'), 429);
   // Even the right password is refused from the blocked IP during the window.
   assert.equal(await login(env, '203.0.113.8', 'correct horse battery staple'), 429);
+});
+
+test('Google reads the street and pincode from the saved address', async () => {
+  const { addressParts } = await import('../worker/ssr/site-schema.ts');
+  assert.deepEqual(addressParts(INITIAL_SETTINGS.address), { streetAddress: 'Shop No 1, Savitri Market, Jagat Farms, Gamma 1', postalCode: '201308' });
+  assert.deepEqual(addressParts('Shop 9, New Road, Noida, Uttar Pradesh 201301'), { streetAddress: 'Shop 9, New Road', postalCode: '201301' });
+  assert.deepEqual(addressParts('Shop 9'), { streetAddress: 'Shop 9' });
+});
+
+test('policy pages carry breadcrumb data and short titles', async () => {
+  for (const pathname of ['/shipping-and-delivery', '/returns-policy', '/terms-and-conditions', '/privacy-policy']) {
+    const body = await (await request(pathname, createEnv())).response.text();
+    assert.match(body, /"@type":"BreadcrumbList"/, pathname);
+    assert.ok(body.match(/<title>(.*?)<\/title>/)[1].replaceAll('&amp;', '&').length <= 60, pathname);
+  }
+});
+
+test('guesses sent at the same moment cannot get past the login limit', async () => {
+  const { env, failures } = loginRateLimitEnv();
+  const statuses = await Promise.all(Array.from({ length: 30 }, () => login(env, '203.0.113.8', 'wrong-password')));
+  assert.equal(statuses.filter((status) => status === 401).length, 5);
+  assert.equal(statuses.filter((status) => status === 429).length, 25);
+  // The refused guesses do not eat into the owner's account-wide allowance.
+  assert.equal([...failures].find(([key]) => key.startsWith('account:'))[1], 5);
 });
 
 test('bad logins from one IP cannot lock the owner out from another', async () => {

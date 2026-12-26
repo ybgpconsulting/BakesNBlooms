@@ -66,7 +66,7 @@ export const Hero: React.FC = () => {
                   <hr className="my-2.5" />
                   <span className="line-clamp-2 block text-[13px] leading-snug text-[#2E1A16]">{spotlight.name}</span>
                   {spotlight.categoryName && (
-                    <span className="mt-1 block text-[11px] text-[#9C8A80]">{spotlight.categoryName}</span>
+                    <span className="mt-1 block text-[11px] text-[#7A675E]">{spotlight.categoryName}</span>
                   )}
                   <span className="mt-3 flex items-end justify-between gap-3">
                     <span className="font-bagel text-[1.75rem] leading-none text-[#2E1A16]">

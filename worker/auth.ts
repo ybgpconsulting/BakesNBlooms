@@ -163,12 +163,7 @@ export function loginFailureLimit(key: string): number {
   return key.startsWith('account:') ? LOGIN_MAX_ACCOUNT_FAILURES : LOGIN_MAX_ATTEMPTS;
 }
 
-/**
- * True when any key already has its full quota of failures in the current window.
- * Only failed logins are counted (see recordLoginFailure), so a client cannot lock the
- * owner out just by sending requests: it locks out its own IP after five bad passwords,
- * and needs many IPs to reach the per-account backstop.
- */
+/** True when any key already has its full quota of failures in the current window. */
 export async function isLoginBlocked(env: Env, keys: string[], now: number): Promise<boolean> {
   await pruneLoginAttempts(env, now);
   const placeholders = keys.map(() => '?').join(',');
@@ -178,8 +173,18 @@ export async function isLoginBlocked(env: Env, keys: string[], now: number): Pro
   return (rows.results ?? []).some((row) => Number(row.failures) >= loginFailureLimit(String(row.key)));
 }
 
-export async function recordLoginFailure(env: Env, keys: string[], now: number): Promise<void> {
-  await Promise.all(keys.map((key) => recordLoginAttempt(env, key, now)));
+/**
+ * Counts this attempt before the password is checked, so guesses sent at the same moment cannot all
+ * slip in under the limit. A successful login clears the count again. Returns false when the quota is used up.
+ * The IP comes first: once it is over its limit it no longer adds to the account's count, so one
+ * visitor cannot lock the owner out.
+ */
+export async function reserveLoginAttempt(env: Env, keys: string[], now: number): Promise<boolean> {
+  if (await isLoginBlocked(env, keys, now)) return false;
+  for (const key of keys) {
+    if (await recordLoginAttempt(env, key, now) > loginFailureLimit(key)) return false;
+  }
+  return true;
 }
 
 export async function clearLoginFailures(env: Env, key: string): Promise<void> {
