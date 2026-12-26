@@ -35,17 +35,17 @@ export const BusinessLinkIconView: React.FC<BusinessLinkIconProps> = ({ icon, si
 
   if (icon === 'website') {
     const logoSize = size === 'large'
-      ? 'h-6 w-10'
+      ? 'h-8 w-8'
       : size === 'responsive'
-        ? 'h-5 w-8 sm:h-6 sm:w-10'
-        : 'h-5 w-9';
+        ? 'h-7 w-7 sm:h-8 sm:w-8'
+        : 'h-7 w-7';
     return (
       <span className={`${dimension} grid shrink-0 place-items-center rounded-2xl bg-white ring-1 ring-[#E7DACB]`} aria-hidden="true">
         <img
-          src="/logo-horizontal-320w.webp"
+          src="/website-logo.webp"
           alt=""
-          width={40}
-          height={24}
+          width={400}
+          height={400}
           loading="lazy"
           decoding="async"
           className={`block object-contain ${logoSize}`}

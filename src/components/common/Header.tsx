@@ -219,11 +219,20 @@ export const Header: React.FC = () => {
       )}
 
       {/* Tier 2: Full-Width Editorial Masthead */}
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:h-[4.5rem] sm:gap-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-[4.5rem] max-w-7xl items-center justify-between gap-2 px-4 sm:h-[5.5rem] sm:gap-4 sm:px-6 lg:px-8">
         {/* Brand Identity */}
         <div className="flex items-center gap-4">
-          <Link to="/" aria-label="Bakes N Blooms home" className="group flex shrink-0 items-center gap-3">
-            <Wordmark className="text-[1.3rem] text-[#2E1A16] transition-colors group-hover:text-[#8E2840] sm:text-[1.75rem]" />
+          <Link to="/" aria-label="Bakes N Blooms home" className="group flex shrink-0 items-center gap-1.5 sm:gap-3">
+            <img
+              src="/website-logo.webp"
+              alt=""
+              width={400}
+              height={400}
+              fetchPriority="high"
+              decoding="async"
+              className="h-12 w-12 shrink-0 rounded-xl object-contain sm:h-20 sm:w-20"
+            />
+            <Wordmark className="whitespace-nowrap text-sm text-[#2E1A16] transition-colors group-hover:text-[#8E2840] min-[375px]:text-base sm:text-xl lg:text-[1.75rem]" />
             <span className="sr-only">Bakes N Blooms · Flowers, Bakery and Hampers</span>
           </Link>
 

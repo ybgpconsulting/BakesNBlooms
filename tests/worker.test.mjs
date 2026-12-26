@@ -2620,7 +2620,7 @@ test('hashed build assets and fonts get a one-year immutable cache; other files 
   assert.equal(asset.response.headers.get('cache-control'), 'public, max-age=31536000, immutable');
   const font = await request('/fonts/instrument-sans-latin-wght-normal.woff2', env);
   assert.equal(font.response.headers.get('cache-control'), 'public, max-age=31536000, immutable');
-  const logo = await request('/logo-horizontal-320w.webp', env);
+  const logo = await request('/website-logo.webp', env);
   assert.equal(logo.response.headers.get('cache-control'), 'public, max-age=0, must-revalidate');
 });
 

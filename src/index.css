@@ -316,9 +316,9 @@ h1 em, h2 em, h1 i, h2 i { font-style: normal; color: var(--color-raspberry); }
 
 .showroom-brand img {
   display: block;
-  width: 9rem;
-  width: clamp(9rem, 17vw, 15rem);
-  height: auto;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
   object-fit: contain;
 }
 
@@ -634,7 +634,8 @@ h1 em, h2 em, h1 i, h2 i { font-style: normal; color: var(--color-raspberry); }
   }
 
   .showroom-brand img {
-    width: 6.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .showroom-status {
@@ -746,7 +747,8 @@ h1 em, h2 em, h1 i, h2 i { font-style: normal; color: var(--color-raspberry); }
   }
 
   .showroom-brand img {
-    width: 8rem;
+    width: 2.5rem;
+    height: 2.5rem;
   }
 
   .showroom-content {

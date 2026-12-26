@@ -31,7 +31,7 @@ export const LinksPage: React.FC = () => {
   const directionsLink = links.find((link) => link.id === 'directions');
   const whatsappLink = links.find((link) => link.id === 'whatsapp');
   const pageUrl = getProductionUrl('/links');
-  const logo = safeImageUrl(settings.logo) || '/logo-horizontal-320w.webp';
+  const logo = safeImageUrl(settings.logo) || '/website-logo.webp';
 
   const addToContacts = () => {
     const contact = new Blob([buildBusinessVCard(settings, pageUrl)], { type: 'text/vcard;charset=utf-8' });
@@ -80,11 +80,11 @@ export const LinksPage: React.FC = () => {
                 <img
                   src={logo}
                   alt={`${settings.businessName} official logo`}
-                  width={320}
-                  height={128}
+                  width={400}
+                  height={400}
                   fetchPriority="high"
                   decoding="async"
-                  className="h-14 w-[min(14rem,72vw)] max-w-full object-contain sm:h-24 sm:w-80"
+                  className="h-20 w-20 object-contain sm:h-32 sm:w-32"
                 />
               </div>
             </div>

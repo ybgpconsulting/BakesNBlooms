@@ -316,7 +316,7 @@ export const ShowroomPage: React.FC = () => {
       >
       <div className="showroom-topbar">
         <div className="showroom-brand">
-          <img src="/logo-horizontal-320w.webp" alt="Bakes N Blooms" width={81} height={56} />
+          <img src="/website-logo.webp" alt="Bakes N Blooms" width={400} height={400} />
           <span>JAGAT FARM, GREATER NOIDA</span>
         </div>
         <div className="showroom-status" aria-live="polite">

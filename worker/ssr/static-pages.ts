@@ -287,7 +287,7 @@ export async function renderStaticOrNotFoundPage(ctx: SsrContext): Promise<Respo
       }).join('');
       bodyHtml = `<main id="business-links-fallback" class="min-h-screen bg-[#F8F1E9] px-5 py-10 text-[#2E1A16]">
         <div class="mx-auto max-w-2xl rounded-3xl border border-[#E7DACB] bg-white p-6">
-          <img src="/logo-horizontal-320w.webp" alt="${escapeHtml(storeSettings.businessName)} official logo" width="81" height="56" />
+          <img src="/website-logo.webp" alt="${escapeHtml(storeSettings.businessName)} official logo" width="400" height="400" style="width:64px;height:64px;object-fit:contain" />
           <h1 class="mt-4 font-serif text-3xl">${escapeHtml(storeSettings.businessName)}</h1>
           <p class="mt-2 text-sm">Thoughtful cakes and gifts for life's sweetest moments.</p>
           <p class="mt-4 text-sm">${escapeHtml(storeSettings.address)}</p>
